@@ -127,10 +127,14 @@ const [overloadFileKey, setOverloadFileKey] = useState<number>(Date.now());
           credentials: 'include',
         });
         const data = await response.json();
-        if (data.success && Array.isArray(data.students)) {
-          setCourses(data.students);
-          if (data.students.length > 0) {
-            setAffectedCourseCode(data.students[0].Course_Code);
+        console.log('Response from enrolled courses API:', data); // Debugging log  
+        if (data.success && Array.isArray(data.courses)) {
+          console.log('Fetched enrolled courses:', data.courses);  
+          setCourses(data.courses);
+
+          if (data.courses.length > 0) {
+            console.log('Setting affected course code to:', data.courses[0].Course_Code);  
+            setAffectedCourseCode(data.courses[0].Course_Code);
           }
         }
       } catch (error) {
