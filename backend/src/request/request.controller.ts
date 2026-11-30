@@ -1,3 +1,8 @@
+import { BadRequestException } from '@nestjs/common';
+import {mkdirSync} from 'node:fs';
+import {UPLOAD_ROOT} from '../database/paths.js';
+import { Roles } from '../auth/roles.decorator.js';
+import { RolesGuard } from '../auth/roles.guard.js';
 import { Body, Controller, Get, Param, Post, Put, Req, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 
 
@@ -12,6 +17,13 @@ export class SubmitMitigationDto {
   reason: string;
   courseCode: string;
 }
+mkdirSync(join(UPLOAD_ROOT,'mitigation'),{recursive:true});
+mkdirSync(join(UPLOAD_ROOT,'overload'),{recursive:true});
+const uploadPolicy = { limits:{fileSize:5*1024*1024}, fileFilter: (_req:any,file:any,cb:any)=>{
+  const types:Record<string,string>={'.pdf':'application/pdf','.docx':'application/vnd.openxmlformats-officedocument.wordprocessingml.document','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg'};
+  if (types[extname(file.originalname).toLowerCase()]!==file.mimetype) return cb(new BadRequestException('Upload a PDF, DOCX, PNG or JPEG file (maximum 5 MB).'),false);
+  cb(null,true);
+}};
 @Controller('request')
 export class RequestController {
   constructor(private requestService: RequestService) { }
@@ -21,12 +33,13 @@ export class RequestController {
 
 
   @Post('/submit-mitigation')
-  @UseGuards(AuthGuard) // Blocks request if not logged in
+  @UseGuards(AuthGuard, RolesGuard) // Blocks request if not logged in
   @UseInterceptors(
     FileInterceptor('supportingDocument', {
+      ...uploadPolicy,
       storage: diskStorage({
         // Define the target directory relative to the process execution root
-        destination: './uploads/mitigation',
+        destination: join(UPLOAD_ROOT,'mitigation'),
 
         // Custom filename generation to prevent file overwrites
         filename: (req, file, callback) => {
@@ -38,13 +51,12 @@ export class RequestController {
       }),
     }),
   )
+@Roles('Student')
   async submitMitigation(@Req() req: any, @Body() body: SubmitMitigationDto,
     @UploadedFile() file?: any) {
     // Output: { requestType: 'MITIGATION', assessmentDate: '2010-10-10', reason: 'sick', courseCode: 'CS101' }
-    console.log('Request Body:', body);
-    console.log('Uploaded File:', file?.path);
 
-    let res = await this.requestService.submitMitigationRequest(req.user, body.assessmentDate, body.reason, body.courseCode, file?.path.replaceAll('\\', '/'));
+    let res = await this.requestService.submitMitigationRequest(req.user, body.assessmentDate, body.reason, body.courseCode, file ? 'uploads/mitigation/'+file.filename : undefined);
 
     return res;
   }
@@ -52,7 +64,8 @@ export class RequestController {
 
 
     @Get('/my-mitigation')
-  @UseGuards(AuthGuard) // Blocks request if not logged in
+  @UseGuards(AuthGuard, RolesGuard) // Blocks request if not logged in
+@Roles('Student')
   async getMyMitigationRequests(@Req() req: any) {
     // req.user is automatically populated by AuthGuard
     let requests= await this.requestService.getMyMitigationRequests(req.user);
@@ -70,7 +83,8 @@ export class RequestController {
   }
 
     @Get('/all-mitigation')
-  @UseGuards(AuthGuard) // Blocks request if not logged in
+  @UseGuards(AuthGuard, RolesGuard) // Blocks request if not logged in
+@Roles('Staff')
   async getAllMitigationRequests(@Req() req: any) {
     // req.user is automatically populated by AuthGuard
     let requests= await this.requestService.getAllMitigationRequests(req.user);
@@ -92,12 +106,13 @@ export class RequestController {
 
 
   @Post('/submit-overload')
-  @UseGuards(AuthGuard) // Blocks request if not logged in
+  @UseGuards(AuthGuard, RolesGuard) // Blocks request if not logged in
   @UseInterceptors(
     FileInterceptor('supportingDocument', {
+      ...uploadPolicy,
       storage: diskStorage({
         // Define the target directory relative to the process execution root
-        destination: './uploads/overload',
+        destination: join(UPLOAD_ROOT,'overload'),
 
         // Custom filename generation to prevent file overwrites
         filename: (req, file, callback) => {
@@ -109,13 +124,12 @@ export class RequestController {
       }),
     }),
   )
+@Roles('Student')
   async submitOverload(@Req() req: any, @Body() body: SubmitMitigationDto,
     @UploadedFile() file?: any) {
     // Output: { requestType: 'OVERLOAD',reason: 'sick'}
-    console.log('Request Body:', body);
-    console.log('Uploaded File:', file?.path);
 
-    let res = await this.requestService.submitOverloadRequest(req.user, body.reason,  file?.path.replaceAll('\\', '/'));
+    let res = await this.requestService.submitOverloadRequest(req.user, body.reason,  file ? 'uploads/overload/'+file.filename : undefined);
 
     return res;
   }
@@ -123,7 +137,8 @@ export class RequestController {
 
 
     @Get('/my-overload')
-  @UseGuards(AuthGuard) // Blocks request if not logged in
+  @UseGuards(AuthGuard, RolesGuard) // Blocks request if not logged in
+@Roles('Student')
   async getMyOverloadRequests(@Req() req: any) {
     // req.user is automatically populated by AuthGuard
     let requests= await this.requestService.getMyOverloadRequests(req.user);
@@ -142,7 +157,8 @@ export class RequestController {
 
   
     @Get('/all-overload')
-  @UseGuards(AuthGuard) // Blocks request if not logged in
+  @UseGuards(AuthGuard, RolesGuard) // Blocks request if not logged in
+@Roles('Staff')
   async getAllOverloadRequests(@Req() req: any) {
     // req.user is automatically populated by AuthGuard
     let requests= await this.requestService.getAllOverloadRequests(req.user);
@@ -162,7 +178,8 @@ export class RequestController {
 
   
   @Post('/process-mitigation')
-  @UseGuards(AuthGuard) // Blocks request if not logged in
+  @UseGuards(AuthGuard, RolesGuard) // Blocks request if not logged in
+@Roles('Staff')
   async processMitigation(@Req() req: any, @Body() body: any) {
 
     let res = await this.requestService.processMitigationRequest(req.user, body.requestId, body.status);
@@ -170,7 +187,8 @@ export class RequestController {
     return res;
   }
   @Post('/process-overload')
-  @UseGuards(AuthGuard) // Blocks request if not logged in
+  @UseGuards(AuthGuard, RolesGuard) // Blocks request if not logged in
+@Roles('Staff')
   async processOverload(@Req() req: any, @Body() body: any){
 
     let res = await this.requestService.processOverloadRequest(req.user, body.requestId, body.status);
@@ -180,7 +198,8 @@ export class RequestController {
 
 
     @Get('/is-approved-overload')
-  @UseGuards(AuthGuard) // Blocks request if not logged in
+  @UseGuards(AuthGuard, RolesGuard) // Blocks request if not logged in
+@Roles('Student')
   async getIsApprovedOverload(@Req() req: any) {
     // req.user is automatically populated by AuthGuard
     let isApproved= await this.requestService.getIsApprovedOverload(req.user);

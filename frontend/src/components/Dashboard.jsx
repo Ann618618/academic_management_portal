@@ -70,6 +70,7 @@ export default function Dashboard({ user }) {
     },
 
     // --- Staff Functions ---
+    {title:'Student Profiles',description:'Search students and update their profile details.',icon:<PeopleIcon sx={{fontSize:32}}/>,color:'#1976d2',path:'/student-profiles',roles:['Staff']},
         {
       title: 'Courses & Programmes Management',
       description: 'Create new courses, new programs, and manage existing ones.',
@@ -173,14 +174,10 @@ export default function Dashboard({ user }) {
           color: '#ffffff'
         }}
       >
-        <Stack
-          direction={{ xs: 'column', sm: 'row' }}
-          justifyContent="space-between"
-          alignItems={{ xs: 'flex-start', sm: 'center' }}
-          spacing={2}
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{justifyContent:"space-between",alignItems:{ xs: 'flex-start', sm: 'center' }}}
         >
           <Box>
-            <Typography variant="h4" fontWeight="700" gutterBottom>
+            <Typography variant="h4" gutterBottom sx={{fontWeight:"700"}}>
               Dashboard
             </Typography>
             <Typography variant="body1" sx={{ opacity: 0.85 }}>
@@ -199,7 +196,7 @@ export default function Dashboard({ user }) {
       {/* Grid of Action Cards */}
       <Grid container spacing={3}>
         {allowedActions.map((action, index) => (
-          <Grid item xs={12} sm={6} md={4} key={index}>
+          <Grid key={index} size={{xs:12,sm:6,md:4}}>
             <Card
               sx={{
                 height: '100%',
@@ -230,10 +227,10 @@ export default function Dashboard({ user }) {
                     </Avatar>
 
                     <Box>
-                      <Typography variant="h6" fontWeight="600" gutterBottom>
+                      <Typography variant="h6" gutterBottom sx={{fontWeight:"600"}}>
                         {action.title}
                       </Typography>
-                      <Typography variant="body2" color="text.secondary" lineHeight={1.5}>
+                      <Typography variant="body2" color="text.secondary" sx={{lineHeight:1.5}}>
                         {action.description}
                       </Typography>
                     </Box>

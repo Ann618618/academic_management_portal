@@ -41,7 +41,7 @@ function CustomTabPanel(props: TabPanelProps) {
   );
 }
 
-export default function CoursesProgramsManagement({ user }: { user: any }) {
+export default function CoursesProgramsManagement({ user: _user }: { user: any }) {
   const [tabIndex, setTabIndex] = useState<number>(0);
 
   const handleTabChange = (_event: React.SyntheticEvent, newValue: number) => {
@@ -61,7 +61,7 @@ export default function CoursesProgramsManagement({ user }: { user: any }) {
           borderRadius: 3,
         }}
       >
-        <Typography variant="h5" fontWeight="700">
+        <Typography variant="h5" sx={{fontWeight:"700"}}>
           Courses & Programs Management
         </Typography>
         <Typography variant="body2" sx={{ opacity: 0.9, mt: 0.5 }}>

@@ -1,17 +1,20 @@
+type Teacher={staff_id:number;name:string;office_no:string;office_address:string;email:string;phone_no:string};
+type Course={course_code:string;name:string;description:string;difficulty:string;credits:number;teachers:Teacher[];for_programme:string[]};
+type Department={department_id:number;department_name:string;department_address:string;department_phone:string;courses:Course[]};
 import { useEffect, useState } from "react";
 import "../App.css";
 
-export default function CoursesCatalog({ user }) {
-  const [departments, setDepartments] = useState([]);
+export default function CoursesCatalog({ user: _user }: {user?:unknown}) {
+  const [departments, setDepartments] = useState<Department[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState<string|null>(null);
 
   // State for handling course search/filter
   const [searchTerm, setSearchTerm] = useState("");
 
   // State for detail modal
-  const [selectedCourse, setSelectedCourse] = useState(null);
-  const [selectedDepartment, setSelectedDepartment] = useState(null);
+  const [selectedCourse, setSelectedCourse] = useState<Course|null>(null);
+  const [selectedDepartment, setSelectedDepartment] = useState<Department|null>(null);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -33,7 +36,7 @@ export default function CoursesCatalog({ user }) {
           setError(data.message || "Failed to load course data.");
         }
       } catch (err) {
-        setError(err.message || "An unexpected error occurred.");
+        setError(err instanceof Error ? err.message : "An unexpected error occurred.");
       } finally {
         setLoading(false);
       }
@@ -43,7 +46,7 @@ export default function CoursesCatalog({ user }) {
   }, []);
 
   // Handler for double clicking a course row
-  const handleCourseDoubleClick = (course, dept) => {
+  const handleCourseDoubleClick = (course:Course, dept:Department) => {
     setSelectedCourse(course);
     setSelectedDepartment(dept);
   };

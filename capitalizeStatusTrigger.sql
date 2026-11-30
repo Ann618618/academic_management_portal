@@ -21,47 +21,7 @@ END;
 
 
 
---2. Credit_Overload_Requests
--- Trigger on INSERT
-CREATE TRIGGER IF NOT EXISTS trg_credit_overload_status_insert
-AFTER INSERT ON Credit_Overload_Requests
-FOR EACH ROW
-BEGIN
-    UPDATE Credit_Overload_Requests 
-    SET Status = UPPER(NEW.Status) 
-    WHERE Request_ID = NEW.Request_ID;
-END;
-
--- Trigger on UPDATE
-CREATE TRIGGER IF NOT EXISTS trg_credit_overload_status_update
-AFTER UPDATE OF Status ON Credit_Overload_Requests
-FOR EACH ROW
-BEGIN
-    UPDATE Credit_Overload_Requests 
-    SET Status = UPPER(NEW.Status) 
-    WHERE Request_ID = NEW.Request_ID;
-END;
-
---3. Mitigation_Requests
--- Trigger on INSERT
-CREATE TRIGGER IF NOT EXISTS trg_mitigation_requests_status_insert
-AFTER INSERT ON Mitigation_Requests
-FOR EACH ROW
-BEGIN
-    UPDATE Mitigation_Requests 
-    SET Status = UPPER(NEW.Status) 
-    WHERE Request_ID = NEW.Request_ID;
-END;
-
--- Trigger on UPDATE
-CREATE TRIGGER IF NOT EXISTS trg_mitigation_requests_status_update
-AFTER UPDATE OF Status ON Mitigation_Requests
-FOR EACH ROW
-BEGIN
-    UPDATE Mitigation_Requests 
-    SET Status = UPPER(NEW.Status) 
-    WHERE Request_ID = NEW.Request_ID;
-END;
+-- Request statuses are validated by database/integrity.sql.
 
 --4. Programme_Major_Enrollments
 -- Trigger on INSERT

@@ -140,14 +140,14 @@ export default function PasswordChange({ user }) {
       >
         <CardContent sx={{ p: { xs: 3, sm: 4 } }}>
           {/* Header */}
-          <Stack direction="row" spacing={1.5} alignItems="center" mb={1}>
+          <Stack direction="row" spacing={1.5} sx={{alignItems:"center",mb:1}}>
             <LockResetIcon color="primary" sx={{ fontSize: 32 }} />
-            <Typography variant="h5" component="h1" fontWeight="600" color="textPrimary">
+            <Typography variant="h5" component="h1" color="textPrimary" sx={{fontWeight:"600"}}>
               Change Password
             </Typography>
           </Stack>
 
-          <Typography variant="body2" color="text.secondary" mb={3}>
+          <Typography variant="body2" color="text.secondary" sx={{mb:3}}>
             Update your password to keep your account secure.
           </Typography>
 
@@ -180,16 +180,7 @@ export default function PasswordChange({ user }) {
               />
 
               {/* Old Password */}
-              <TextField
-                fullWidth
-                required
-                name="oldPassword"
-                label="Old Password"
-                type={showOldPassword ? 'text' : 'password'}
-                value={formData.oldPassword}
-                onChange={handleChange}
-                variant="outlined"
-                InputProps={{
+              <TextField fullWidth required name="oldPassword" label="Old Password" type={showOldPassword ? 'text' : 'password'} value={formData.oldPassword} onChange={handleChange} variant="outlined" slotProps={{input:{
                   endAdornment: (
                     <InputAdornment position="end">
                       <IconButton
@@ -201,21 +192,11 @@ export default function PasswordChange({ user }) {
                       </IconButton>
                     </InputAdornment>
                   )
-                }}
+                }}}
               />
 
               {/* New Password */}
-              <TextField
-                fullWidth
-                required
-                name="newPassword"
-                label="New Password"
-                type={showNewPassword ? 'text' : 'password'}
-                value={formData.newPassword}
-                onChange={handleChange}
-                variant="outlined"
-                helperText="Minimum 8 characters"
-                InputProps={{
+              <TextField fullWidth required name="newPassword" label="New Password" type={showNewPassword ? 'text' : 'password'} value={formData.newPassword} onChange={handleChange} variant="outlined" helperText="Minimum 8 characters" slotProps={{input:{
                   endAdornment: (
                     <InputAdornment position="end">
                       <IconButton
@@ -227,30 +208,19 @@ export default function PasswordChange({ user }) {
                       </IconButton>
                     </InputAdornment>
                   )
-                }}
+                }}}
               />
 
               {/* Confirm New Password */}
-              <TextField
-                fullWidth
-                required
-                name="confirmPassword"
-                label="Re-enter New Password"
-                type={showConfirmPassword ? 'text' : 'password'}
-                value={formData.confirmPassword}
-                onChange={handleChange}
-                variant="outlined"
-                error={
+              <TextField fullWidth required name="confirmPassword" label="Re-enter New Password" type={showConfirmPassword ? 'text' : 'password'} value={formData.confirmPassword} onChange={handleChange} variant="outlined" error={
                   formData.confirmPassword !== '' &&
                   formData.newPassword !== formData.confirmPassword
-                }
-                helperText={
+                } helperText={
                   formData.confirmPassword !== '' &&
                   formData.newPassword !== formData.confirmPassword
                     ? 'Passwords do not match'
                     : ''
-                }
-                InputProps={{
+                } slotProps={{input:{
                   endAdornment: (
                     <InputAdornment position="end">
                       <IconButton
@@ -262,7 +232,7 @@ export default function PasswordChange({ user }) {
                       </IconButton>
                     </InputAdornment>
                   )
-                }}
+                }}}
               />
 
               {/* Submit Button */}

@@ -1,3 +1,5 @@
+import { Roles } from '../auth/roles.decorator.js';
+import { RolesGuard } from '../auth/roles.guard.js';
 import { Body, Controller, Get, Param, Post, Put, Req, UseGuards } from '@nestjs/common';
 
 
@@ -10,10 +12,10 @@ export class EnrollmentController {
 
 
   @Get('student-not-enroll-major')
-  @UseGuards(AuthGuard) // Blocks request if not logged in
+  @UseGuards(AuthGuard, RolesGuard) // Blocks request if not logged in
+@Roles('Staff')
   async getStudentNotEnrollMajor(@Req() req: any) {
     // req.user is automatically populated by AuthGuard
-    console.log('User:', req.user);
     let students = await this.enrollmentService.getStudentNotEnrollMajor();
 
 
@@ -26,10 +28,10 @@ export class EnrollmentController {
 
 
   @Get('student-not-enroll-minor')
-  @UseGuards(AuthGuard) // Blocks request if not logged in
+  @UseGuards(AuthGuard, RolesGuard) // Blocks request if not logged in
+@Roles('Staff')
   async getStudentNotEnrollMinor(@Req() req: any) {
     // req.user is automatically populated by AuthGuard
-    console.log('User:', req.user);
     let students = await this.enrollmentService.getStudentNotEnrollMinor();
 
 
@@ -39,10 +41,10 @@ export class EnrollmentController {
     };
   }
   @Post('assign-major')
-  @UseGuards(AuthGuard) // Blocks request if not logged in
+  @UseGuards(AuthGuard, RolesGuard) // Blocks request if not logged in
+@Roles('Staff')
   async assignMajor(@Req() req: any, @Body() body: { studentId: string; majorId: string }) {
     // req.user is automatically populated by AuthGuard
-    console.log('User:', req.user);
     let enroll = await this.enrollmentService.assignMajor(body.studentId, body.majorId);
 
 
@@ -52,10 +54,10 @@ export class EnrollmentController {
     };
   }
   @Post('assign-minor')
-  @UseGuards(AuthGuard) // Blocks request if not logged in
+  @UseGuards(AuthGuard, RolesGuard) // Blocks request if not logged in
+@Roles('Staff')
   async assignMinor(@Req() req: any, @Body() body: { studentId: string; minorId: string }) {
     // req.user is automatically populated by AuthGuard
-    console.log('User:', req.user);
     let enroll = await this.enrollmentService.assignMinor(body.studentId, body.minorId);
     if (!enroll) {
       return {
@@ -71,7 +73,8 @@ export class EnrollmentController {
   }
 
     @Get('/get-students/:programmeCode/')
-  @UseGuards(AuthGuard) // Blocks request if not logged in
+  @UseGuards(AuthGuard, RolesGuard) // Blocks request if not logged in
+@Roles('Staff')
   async getStudentsByProgramme(@Param('programmeCode') programmeCode: string) {
     let students = await this.enrollmentService.getStudentsByProgramme(programmeCode);
    
@@ -90,10 +93,10 @@ export class EnrollmentController {
 
 
   @Get('my-enrolled-courses')
-  @UseGuards(AuthGuard) // Blocks request if not logged in
+  @UseGuards(AuthGuard, RolesGuard) // Blocks request if not logged in
+@Roles('Student')
   async getMyEnrolledCourse(@Req() req: any) {
     // req.user is automatically populated by AuthGuard
-    console.log('User:', req.user);
     let courses= await this.enrollmentService.getMyEnrolledCourse(req.user);
 
 
@@ -106,10 +109,10 @@ export class EnrollmentController {
 
 
     @Get('my-enrolled-programmes')
-  @UseGuards(AuthGuard) // Blocks request if not logged in
+  @UseGuards(AuthGuard, RolesGuard) // Blocks request if not logged in
+@Roles('Student')
   async getMyEnrolledProgrammes(@Req() req: any) {
     // req.user is automatically populated by AuthGuard
-    console.log('User:', req.user);
     let programmes = await this.enrollmentService.getMyEnrolledProgrammes(req.user);
 
     return {
@@ -121,16 +124,13 @@ export class EnrollmentController {
 
 
     @Post('enroll-courses')
-  @UseGuards(AuthGuard) // Blocks request if not logged in
+  @UseGuards(AuthGuard, RolesGuard) // Blocks request if not logged in
+@Roles('Student')
   async enrollCourses(@Req() req: any, @Body() body: { register: string[]; deregister: string[] }) {
     // req.user is automatically populated by AuthGuard
-    console.log('User:', req.user);
     let result = await this.enrollmentService.enrollCourses(req.user, body.register, body.deregister);
 
-    return {
-      success: true,
-      result: result,
-    };
+    return result;
   }
 
   

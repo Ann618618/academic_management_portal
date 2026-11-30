@@ -1,3 +1,5 @@
+import { Roles } from '../auth/roles.decorator.js';
+import { RolesGuard } from '../auth/roles.guard.js';
 import { Body, Controller, Get, Param, Post, Put, Req, UseGuards } from '@nestjs/common';
 
 
@@ -12,11 +14,11 @@ export class TeachController {
 
 
   @Get('/courses')
-  @UseGuards(AuthGuard) // Blocks request if not logged in
+  @UseGuards(AuthGuard, RolesGuard) // Blocks request if not logged in
+@Roles('Staff')
   async getmyTeachCourses(@Req() req: any) {
     // req.user is automatically populated by AuthGuard
     let courses= await this.teachService.getMyTeachingCourses(req.user);
-    console.log('Courses:', courses); // Log the courses for debugging
     if(courses.length === 0){
       return {
         success: false,
@@ -31,7 +33,8 @@ export class TeachController {
 
 
 @Post('release-grades')
-  @UseGuards(AuthGuard)
+  @UseGuards(AuthGuard, RolesGuard)
+@Roles('Staff')
   async releaseGrades(@Req() req: any, @Body() body: any) {
     // The service directly returns { success: boolean, message?: string, data?: any }
     return await this.teachService.releaseGrades(req.user?.User_ID, body);

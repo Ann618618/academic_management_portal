@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 
-export default function StaffList({ user }: { user: any }) {
+export default function StaffList({ user: _user }: { user: any }) {
   const [staffList, setStaffList] = useState<any[]>([])
   const [loading, setLoading] = useState<boolean>(true)
   const [error, setError] = useState<string | null>(null)

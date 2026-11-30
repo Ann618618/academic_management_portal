@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function ViewAllAccounts() {
   const [accounts, setAccounts] = useState([]);
@@ -111,7 +111,7 @@ export default function ViewAllAccounts() {
               ))
             ) : (
               <tr>
-                <td colSpan="3" style={{ padding: "16px", textAlign: "center", color: "#6b7280" }}>
+                <td colSpan={3} style={{ padding: "16px", textAlign: "center", color: "#6b7280" }}>
                   No accounts found matching "{searchTerm}"
                 </td>
               </tr>

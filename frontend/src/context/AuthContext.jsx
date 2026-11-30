@@ -2,7 +2,7 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import { checkIdentity } from '../utils/checkIdentity'; // Adjust path to your function
 
-const AuthContext = createContext(null);
+const AuthContext = createContext(/** @type {{user:any,loading:boolean,login:(user:any)=>void,logout:()=>void}|null} */ (null));
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
@@ -48,4 +48,4 @@ export const AuthProvider = ({ children }) => {
   );
 };
 
-export const useAuth = () => useContext(AuthContext);
+export const useAuth = () => { const context=useContext(AuthContext);if(!context)throw new Error('AuthProvider is required.');return context; };

@@ -1,0 +1,23 @@
+﻿import {chromium} from 'playwright-core';
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+const out=path.resolve(process.env.EVIDENCE_DIR||'browser-evidence');fs.mkdirSync(out,{recursive:true});
+const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
+const checks=[];const errors=[];
+async function login(username,password){const context=await browser.newContext({viewport:{width:1440,height:1100}});const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto('http://localhost:5173/login');await page.getByLabel('Username').fill(username);await page.getByLabel('Password',{exact:true}).fill(password);await page.locator('button[type=submit]').click();await page.waitForURL('**/dashboard');await page.getByRole('heading',{name:'Dashboard',exact:true}).waitFor();await page.waitForLoadState('networkidle');return {context,page};}
+try{
+ const staff=await login('alexwong','alexwong123!');
+ await staff.page.goto('http://localhost:5173/student-profiles');await staff.page.getByPlaceholder('Search students').fill('tmchan');await staff.page.getByRole('button',{name:'Edit Chan Tai Man',exact:true}).click();await staff.page.getByLabel('Phone number',{exact:true}).fill('+852 60001122');await staff.page.getByRole('button',{name:'Save student profile',exact:true}).click();await staff.page.getByText('Student profile saved successfully.').waitFor();checks.push('Staff UI searches, loads and saves a student profile');
+ await staff.page.screenshot({path:path.join(out,'staff-profile.png'),fullPage:true});
+ await staff.page.reload();await staff.page.getByPlaceholder('Search students').fill('tmchan');await staff.page.getByRole('button',{name:'Edit Chan Tai Man',exact:true}).click();assert.equal(await staff.page.getByLabel('Phone number',{exact:true}).inputValue(),'+852 60001122');checks.push('Saved profile survives a full page reload');
+ const student=await login('tmchan','tmchan123!');await student.page.goto('http://localhost:5173/student-profiles');await student.page.waitForURL('**/dashboard');checks.push('Student is redirected away from Staff profile management');
+ await student.page.goto('http://localhost:5173/register-courses');const row=student.page.getByRole('row').filter({hasText:'CS101'});await row.locator('input[type=checkbox]').check();await student.page.getByRole('button',{name:/Save/}).click();await student.page.getByText('Course registration updated successfully!').waitFor();checks.push('Student registers a course through the interface');
+ await staff.page.goto('http://localhost:5173/release-grade');await staff.page.locator('#course-select').selectOption('CS101');const gradeRow=staff.page.getByRole('row').filter({hasText:'Chan Tai Man'});await gradeRow.locator('select').selectOption('F');await staff.page.getByRole('button',{name:/Save/}).click();await staff.page.getByText('Grades published. Students can view them immediately.',{exact:true}).waitFor();checks.push('Assigned Staff publishes an F grade through the interface');
+ await student.page.goto('http://localhost:5173/academic-progress');await student.page.getByRole('button',{name:'DegreeWorks Audit'}).click();await student.page.getByText('Not passed',{exact:true}).waitFor();await student.page.screenshot({path:path.join(out,'degree-progress.png'),fullPage:true});checks.push('Degree audit displays F as not passed');
+ await student.page.goto('http://localhost:5173/register-courses');await student.page.getByRole('row').filter({hasText:'CS101'}).waitFor();await student.page.screenshot({path:path.join(out,'registration.png'),fullPage:true});
+ const protectedRow=student.page.getByRole('row').filter({hasText:'CS101'});const box=protectedRow.locator('input[type=checkbox]');assert.equal(await box.isDisabled(),true);assert.equal(await box.isChecked(),true);checks.push('Published enrollment cannot be unchecked for deregistration');
+ assert.deepEqual(errors,[]);checks.push('No browser page errors in these flows');
+}catch(error){fs.writeFileSync(path.join(out,'failure.txt'),error.stack);for(const context of browser.contexts())for(const page of context.pages()){await page.screenshot({path:path.join(out,'failure-'+browser.contexts().indexOf(context)+'.png'),fullPage:true});console.log(page.url(),(await page.locator('body').innerText()).slice(0,2800));}throw error;}
+finally{fs.writeFileSync(path.join(out,'browser-results.json'),JSON.stringify({date:new Date().toISOString(),checks,errors},null,2));await browser.close();}
+console.log(JSON.stringify({passed:checks.length,checks,errors},null,2));

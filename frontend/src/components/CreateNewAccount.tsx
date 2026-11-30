@@ -1,5 +1,6 @@
+import type {SelectChangeEvent} from '@mui/material';
 import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+
 import {
   Box,
   Paper,
@@ -46,8 +47,8 @@ interface Department {
   Name: string;
 }
 
-export default function CreateNewAccount({ user }: { user?: any }) {
-  const navigate = useNavigate();
+export default function CreateNewAccount({ user: _user }: { user?: any }) {
+
 
   // Tab State: 0 = Create Account, 1 = View All Accounts
   const [tabIndex, setTabIndex] = useState(0);
@@ -234,9 +235,9 @@ export default function CreateNewAccount({ user }: { user?: any }) {
   };
 
   return (
-    <Box p={3} maxWidth={650} mx="auto">
+    <Box sx={{p:3,maxWidth:650,mx:"auto"}}>
       <Paper elevation={3} sx={{ p: 4, borderRadius: 2 }}>
-        <Typography variant="h5" fontWeight="bold" color="primary" gutterBottom>
+        <Typography variant="h5" color="primary" gutterBottom sx={{fontWeight:"bold"}}>
           Account Management
         </Typography>
 
@@ -276,7 +277,7 @@ export default function CreateNewAccount({ user }: { user?: any }) {
               <Divider sx={{ my: 1 }} />
 
               {/* Login Credentials */}
-              <Typography variant="subtitle1" fontWeight="bold">
+              <Typography variant="subtitle1" sx={{fontWeight:"bold"}}>
                 Account Credentials
               </Typography>
               <TextField
@@ -300,7 +301,7 @@ export default function CreateNewAccount({ user }: { user?: any }) {
               <Divider sx={{ my: 1 }} />
 
               {/* Personal Information */}
-              <Typography variant="subtitle1" fontWeight="bold">
+              <Typography variant="subtitle1" sx={{fontWeight:"bold"}}>
                 Personal Details
               </Typography>
               <TextField
@@ -348,7 +349,7 @@ export default function CreateNewAccount({ user }: { user?: any }) {
               <Divider sx={{ my: 1 }} />
 
               {/* Contact Information */}
-              <Typography variant="subtitle1" fontWeight="bold">
+              <Typography variant="subtitle1" sx={{fontWeight:"bold"}}>
                 Contact & Emergency Information
               </Typography>
               <TextField
@@ -398,7 +399,7 @@ export default function CreateNewAccount({ user }: { user?: any }) {
               <Divider sx={{ my: 1 }} />
 
               {/* Academic/Department Details */}
-              <Typography variant="subtitle1" fontWeight="bold">
+              <Typography variant="subtitle1" sx={{fontWeight:"bold"}}>
                 Affiliation & Dates
               </Typography>
               <TextField
@@ -438,7 +439,7 @@ export default function CreateNewAccount({ user }: { user?: any }) {
               {accountType === "Staff" && (
                 <>
                   <Divider sx={{ my: 1 }} />
-                  <Typography variant="subtitle1" fontWeight="bold" color="secondary">
+                  <Typography variant="subtitle1" color="secondary" sx={{fontWeight:"bold"}}>
                     Staff Office Details
                   </Typography>
                   <TextField

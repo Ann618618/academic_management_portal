@@ -16,7 +16,6 @@ export class StaffController {
   async listStaff(@Req() req: any) {
     // req.user is automatically populated by AuthGuard
     let staff= await this.staffService.listStaffs();
-    console.log('Staff:', staff); // Log the staff for debugging
     if(staff.length === 0){
       return {
         success: false,

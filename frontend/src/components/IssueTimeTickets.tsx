@@ -1,24 +1,27 @@
+import type {ChangeEvent} from 'react';
+type Student={Student_ID:number;User_ID:number;Name:string;Email:string;DepartmentName:string;userType:string};
+type Programme={Programme_Code:string;Title:string};
 import { useEffect, useState } from "react";
 
 import Flatpickr from "react-flatpickr";
 import "flatpickr/dist/flatpickr.css";
-export default function IssueTimeTickets({ user }) {
-    const [students, setStudents] = useState([]);
-    const [majorProgrammes, setMajorProgrammes] = useState([]);
-    const [minorProgrammes, setMinorProgrammes] = useState([]);
+export default function IssueTimeTickets({ user: _user }: {user?:unknown}) {
+    const [students, setStudents] = useState<Student[]>([]);
+    const [majorProgrammes, setMajorProgrammes] = useState<Programme[]>([]);
+    const [minorProgrammes, setMinorProgrammes] = useState<Programme[]>([]);
 
     // Selection states
-    const [selectedStudentIds, setSelectedStudentIds] = useState([]);
+    const [selectedStudentIds, setSelectedStudentIds] = useState<number[]>([]);
     const [selectedProgrammeCode, setSelectedProgrammeCode] = useState("");
 
     // Date & Time states
-    const [fromDateTime, setFromDateTime] = useState("");
-    const [toDateTime, setToDateTime] = useState("");
+    const [fromDateTime, setFromDateTime] = useState<Date|string>("");
+    const [toDateTime, setToDateTime] = useState<Date|string>("");
 
     // Loading & Alert states
     const [loading, setLoading] = useState(false);
     const [programmeLoading, setProgrammeLoading] = useState(false);
-    const [statusMessage, setStatusMessage] = useState(null);
+    const [statusMessage, setStatusMessage] = useState<{type:string;text:string}|null>(null);
 
     // 1. Fetch Students
     useEffect(() => {
@@ -31,7 +34,7 @@ export default function IssueTimeTickets({ user }) {
                 const data = await res.json();
                 if (data.success) {
                     const studentAccounts = (data.accounts || []).filter(
-                        (acc) => acc.userType === "Student" && acc.Student_ID !== null
+                        (acc:Student) => acc.userType === "Student" && acc.Student_ID !== null
                     );
                     setStudents(studentAccounts);
                 }
@@ -81,7 +84,7 @@ export default function IssueTimeTickets({ user }) {
     }, []);
 
     // Mode 2: Handle Programme Selection -> Fetch & Check enrolled students
-    const handleProgrammeChange = async (e) => {
+    const handleProgrammeChange = async (e:ChangeEvent<HTMLSelectElement>) => {
         const progCode = e.target.value;
         setSelectedProgrammeCode(progCode);
         setSelectedStudentIds([]);
@@ -98,7 +101,7 @@ export default function IssueTimeTickets({ user }) {
             );
             const data = await res.json();
             if (data.success && data.students) {
-                const enrolledIds = data.students.map((s) => s.Student_ID);
+                const enrolledIds = data.students.map((s:{Student_ID:number}) => s.Student_ID);
                 setSelectedStudentIds((prev) => Array.from(new Set([...prev, ...enrolledIds])));
                 setStatusMessage({
                     type: "info",
@@ -119,7 +122,7 @@ export default function IssueTimeTickets({ user }) {
     };
 
     // Toggle individual student selection
-    const handleStudentCheckboxChange = (studentId) => {
+    const handleStudentCheckboxChange = (studentId:number) => {
         setSelectedStudentIds((prev) =>
             prev.includes(studentId)
                 ? prev.filter((id) => id !== studentId)
@@ -128,7 +131,7 @@ export default function IssueTimeTickets({ user }) {
     };
 
     // Select / Deselect All
-    const handleSelectAll = (e) => {
+    const handleSelectAll = (e:ChangeEvent<HTMLInputElement>) => {
         if (e.target.checked) {
             setSelectedStudentIds(students.map((s) => s.Student_ID));
         } else {
@@ -146,7 +149,7 @@ export default function IssueTimeTickets({ user }) {
             alert("Please fill both 'From' and 'To' date and time.");
             return;
         }
-        if (new Date(fromDateTime) >= new Date(toDateTime)) {
+        if (new Date(String(fromDateTime)) >= new Date(String(toDateTime))) {
             alert("'From' date/time must be strictly earlier than 'To' date/time.");
             return;
         }
@@ -159,8 +162,8 @@ export default function IssueTimeTickets({ user }) {
                 credentials: "include",
                 body: JSON.stringify({
                     student_ids: selectedStudentIds,
-                    from_date_time: fromDateTime,
-                    to_date_time: toDateTime,
+                    from_date_time: new Date(fromDateTime).toISOString(),
+                    to_date_time: new Date(toDateTime).toISOString(),
                 }),
             });
             const data = await res.json();
@@ -281,7 +284,7 @@ export default function IssueTimeTickets({ user }) {
                                     time_24hr: true,
                                     minuteIncrement: 15,
                                 }}
-                                onChange={([date]) => setFromDateTime(date)}
+                                onChange={([date]) => setFromDateTime(date ?? "")}
                                 placeholder="Select start date & time"
                                 className="w-full px-3.5 py-2.5 bg-slate-50/50 border border-slate-300 hover:border-slate-400 rounded-xl text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all cursor-pointer"
                             />
@@ -301,7 +304,7 @@ export default function IssueTimeTickets({ user }) {
                                         time_24hr: true,
                                         minuteIncrement: 15,
                                     }}
-                                    onChange={([date]) => setToDateTime(date)}
+                                    onChange={([date]) => setToDateTime(date ?? "")}
                                     placeholder="Select end date & time"
                                     className="w-full px-3.5 py-2.5 bg-slate-50/50 border border-slate-300 hover:border-slate-400 rounded-xl text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all cursor-pointer"
                                 />

@@ -33,7 +33,9 @@ from datetime import date, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SCHEMA = ROOT / "create.sql"
+# Preserve the schema used for the group's archived 2026-11-21 index experiment.
+# This script measures that historical query set, not the revised HTTP handlers.
+SCHEMA = ROOT / "database" / "benchmark-baseline.sql"
 INDEXES = ROOT / "database" / "indexes.sql"
 REPORT_DIR = ROOT / "reports"
 # Keep the disposable databases out of the project tree. When the project

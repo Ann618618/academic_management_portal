@@ -277,7 +277,7 @@ export default function ProfileStaff() {
             {formData.Name ? formData.Name.charAt(0) : 'S'}
           </Avatar>
           <Box>
-            <Typography variant="h5" fontWeight="bold">
+            <Typography variant="h5" sx={{fontWeight:"bold"}}>
               {formData.Name}
             </Typography>
             <Box sx={{ display: 'flex', gap: 1, mt: 0.5, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -326,17 +326,7 @@ export default function ProfileStaff() {
               value={formData.Gender}
             />
 
-            <TextField
-              fullWidth
-              type="date"
-              label="Date of Birth"
-              name="DOB"
-              value={formData.DOB}
-              onChange={handleChange}
-              disabled
-              InputLabelProps={{ shrink: true }}
-              error={!!errors.DOB}
-              helperText={errors.DOB}
+            <TextField fullWidth type="date" label="Date of Birth" name="DOB" value={formData.DOB} onChange={handleChange} disabled error={!!errors.DOB} helperText={errors.DOB} slotProps={{inputLabel:{ shrink: true }}}
             />
 
             <TextField
@@ -446,7 +436,7 @@ export default function ProfileStaff() {
             <Divider sx={{ my: 1 }} />
 
             {/* Emergency Contact */}
-            <Typography variant="subtitle1" fontWeight="bold">
+            <Typography variant="subtitle1" sx={{fontWeight:"bold"}}>
               Emergency Contact
             </Typography>
 

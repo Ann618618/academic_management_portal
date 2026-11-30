@@ -61,7 +61,7 @@ export default function Department({ user }) {
 
   if (loading) {
     return (
-      <Box display="flex" justifyContent="center" alignItems="center" minHeight="50vh">
+      <Box sx={{display:"flex",justifyContent:"center",alignItems:"center",minHeight:"50vh"}}>
         <CircularProgress />
       </Box>
     );
@@ -69,7 +69,7 @@ export default function Department({ user }) {
 
   if (error) {
     return (
-      <Box p={3} maxWidth={600} mx="auto">
+      <Box sx={{p:3,maxWidth:600,mx:"auto"}}>
         <Alert severity="error">{error}</Alert>
       </Box>
     );
@@ -94,8 +94,8 @@ export default function Department({ user }) {
 
           <CardContent sx={{ p: { xs: 2.5, sm: 4 } }}>
             {/* Header / DID Tag */}
-            <Stack direction="row" justifyContent="space-between" alignItems="center" mb={1}>
-              <Typography variant="h4" component="h1" fontWeight="700" sx={{ color: 'grey.900' }}>
+            <Stack direction="row" sx={{justifyContent:"space-between",alignItems:"center",mb:1}}>
+              <Typography variant="h4" component="h1" sx={{fontWeight:"700",...({ color: 'grey.900' })}}>
                 {department.Name}
               </Typography>
               <Chip label={`DID: ${department.DID}`} color="primary" variant="outlined" />
@@ -105,14 +105,14 @@ export default function Department({ user }) {
 
             {/* Department Details */}
             <Stack spacing={2}>
-              <Stack direction="row" spacing={1.5} alignItems="center">
+              <Stack direction="row" spacing={1.5} sx={{alignItems:"center"}}>
                 <LocationOnIcon color="action" />
                 <Typography variant="body1" color="text.secondary">
                   <strong>Address:</strong> {department.Address}
                 </Typography>
               </Stack>
 
-              <Stack direction="row" spacing={1.5} alignItems="center">
+              <Stack direction="row" spacing={1.5} sx={{alignItems:"center"}}>
                 <PhoneIcon color="action" />
                 <Typography variant="body1" color="text.secondary">
                   <strong>Phone:</strong> {department.Phone_No}

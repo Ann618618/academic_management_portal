@@ -138,16 +138,16 @@ export default function CreateCourses() {
   };
 
   return (
-    <Box p={{ xs: 2, sm: 3 }}>
+    <Box sx={{p:{ xs: 2, sm: 3 }}}>
       <Card sx={{ maxWidth: 650, mx: 'auto', borderRadius: 3, boxShadow: '0 4px 16px rgba(0,0,0,0.08)' }}>
         <CardContent sx={{ p: { xs: 2.5, sm: 4 } }}>
-          <Stack direction="row" spacing={1.5} alignItems="center" mb={1}>
+          <Stack direction="row" spacing={1.5} sx={{alignItems:"center",mb:1}}>
             <AddCircleIcon color="primary" sx={{ fontSize: 28 }} />
-            <Typography variant="h6" fontWeight="600">
+            <Typography variant="h6" sx={{fontWeight:"600"}}>
               Create New Course
             </Typography>
           </Stack>
-          <Typography variant="body2" color="text.secondary" mb={4}>
+          <Typography variant="body2" color="text.secondary" sx={{mb:4}}>
             Enter the details below to register a new course into the catalogue.
           </Typography>
 
@@ -203,14 +203,7 @@ export default function CreateCourses() {
               </FormControl>
 
               {/* 5. Credits (Integer Input, default 3) */}
-              <TextField
-                required
-                fullWidth
-                type="number"
-                label="Credits"
-                value={credits}
-                onChange={(e) => setCredits(e.target.value)}
-                inputProps={{ min: 1, step: 1 }}
+              <TextField required fullWidth type="number" label="Credits" value={credits} onChange={(e) => setCredits(e.target.value)} slotProps={{htmlInput:{ min: 1, step: 1 }}}
               />
 
               {/* 6. Offering Department Dropdown */}

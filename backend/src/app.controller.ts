@@ -1,4 +1,7 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, UseGuards } from '@nestjs/common';
+import {AuthGuard} from './auth/auth.guard.js';
+import {RolesGuard} from './auth/roles.guard.js';
+import {Roles} from './auth/roles.decorator.js';
 
 import { AppService } from './app.service.js';
 
@@ -7,6 +10,7 @@ export class AppController {
   constructor(private  appService:AppService) {}
 
   @Get()
+  @UseGuards(AuthGuard,RolesGuard) @Roles('Staff')
   async testDatabase() {
     try {
       // Execute a native SQLite query to list all user tables

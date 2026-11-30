@@ -1,3 +1,4 @@
+import StudentProfileManagement from './components/StudentProfileManagement';
 // src/App.jsx
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -41,7 +42,7 @@ function AppRoutes() {
       <Route path="/login" element={<Login />} />
 
       {/* Protected Routes Wrapper */}
-      <Route element={<ProtectedRoute user={user} />}>
+      <Route element={<ProtectedRoute />}>
         <Route element={<ProtectedLayout/>}>
           {/* both STAFF and STUDENT Route */}
           <Route path="/dashboard" element={<Dashboard user={user} />} />
@@ -51,9 +52,10 @@ function AppRoutes() {
           <Route path="/staff-list" element={<StaffList user={user} />} />
           
           {/* Staff-Only Route */}
-          <Route element={<RequireRole user={user} allowedRole="Staff" />}>
+          <Route element={<RequireRole allowedRole="Staff" />}>
            
-            <Route path="/profile-staff" element={<ProfileStaff user={user} />} />
+            <Route path="/student-profiles" element={<StudentProfileManagement />} />
+            <Route path="/profile-staff" element={<ProfileStaff />} />
             <Route path="/student-enrollment" element={<StudentEnrollment user={user} />} />
             <Route path="/courses-programs-management" element={<CoursesProgramsManagement  user={user} />} />
             <Route path="account-creation" element={<CreateNewAccount user={user} />} />
@@ -63,9 +65,9 @@ function AppRoutes() {
           </Route>
 
           {/* Student-Only Route */}
-          <Route element={<RequireRole user={user} allowedRole="Student" />}>
+          <Route element={<RequireRole allowedRole="Student" />}>
             <Route path="/def" element={<h1>This page is for Student-Only</h1>} />
-            <Route path="/profile-student" element={<ProfileStudent user={user} />} />
+            <Route path="/profile-student" element={<ProfileStudent />} />
             <Route path="/submit-requests" element={<SubmitRequests user={user} />} />
             <Route path="/register-courses" element={<RegisterCourses />} />
             <Route path="/academic-progress" element={<AcademicProgress />} />

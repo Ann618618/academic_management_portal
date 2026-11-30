@@ -125,7 +125,8 @@ CREATE TABLE IF NOT EXISTS Credit_Overload_Requests (
     Submitted_Student_ID INTEGER NOT NULL,
     Processed_Staff_ID INTEGER,
 	File_Path TEXT,
-	UNIQUE (Submitted_Student_ID,Status ),
+	CHECK (Status IN ('PENDING','APPROVED','REJECTED')),
+    CHECK ((Status='PENDING' AND Process_DT IS NULL AND Processed_Staff_ID IS NULL) OR (Status<>'PENDING' AND Process_DT IS NOT NULL)),
     FOREIGN KEY (Submitted_Student_ID) REFERENCES Students(Student_ID) ON DELETE CASCADE ON UPDATE CASCADE,
     FOREIGN KEY (Processed_Staff_ID) REFERENCES Staffs(Staff_ID) ON DELETE SET NULL ON UPDATE CASCADE
 );
@@ -160,6 +161,8 @@ CREATE TABLE IF NOT EXISTS Time_Tickets (
     FOREIGN KEY (Issued_Staff_ID) REFERENCES Staffs(Staff_ID) ON DELETE SET NULL ON UPDATE CASCADE
 );
 
+CREATE UNIQUE INDEX IF NOT EXISTS uq_pending_overload ON Credit_Overload_Requests(Submitted_Student_ID) WHERE Status='PENDING';
+
 -- 15. Teach (Junction Table)
 CREATE TABLE IF NOT EXISTS Teach (
     Staff_ID INTEGER,
@@ -175,7 +178,7 @@ CREATE TABLE IF NOT EXISTS Course_Enrollments (
     Student_ID INTEGER NOT NULL,
     Course_Code TEXT NOT NULL,
     Enroll_DT TEXT NOT NULL,
-    Grade TEXT,
+    Grade TEXT CHECK (Grade IS NULL OR Grade IN ('A+','A','A-','B+','B','B-','C+','C','C-','D','F')),
     PRIMARY KEY (Student_ID, Course_Code),
     FOREIGN KEY (Student_ID) REFERENCES Students(Student_ID) ON DELETE CASCADE ON UPDATE CASCADE,
     FOREIGN KEY (Course_Code) REFERENCES Courses(Course_Code) ON DELETE CASCADE ON UPDATE CASCADE

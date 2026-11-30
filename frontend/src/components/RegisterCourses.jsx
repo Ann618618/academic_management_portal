@@ -10,6 +10,7 @@ export default function RegisterCourses() {
   const [initialEnrolledCodes, setInitialEnrolledCodes] = useState(new Set());
   const [selectedCourseCodes, setSelectedCourseCodes] = useState(new Set());
   
+  const [gradedCodes,setGradedCodes]=useState(new Set());
   const [isOverloadApproved, setIsOverloadApproved] = useState(false);
 
   const [loading, setLoading] = useState(true);
@@ -46,7 +47,7 @@ export default function RegisterCourses() {
       const isActive = tickets.some(ticket => {
         const start = new Date(ticket.From_DT);
         const end = new Date(ticket.To_DT);
-        return now >= start && now <= end;
+        return ticket.isActive ?? (now >= start && now < end);
       });
       setHasActiveTicket(isActive);
 
@@ -63,6 +64,7 @@ export default function RegisterCourses() {
       // 3. Process Currently Enrolled Courses
       const enrolledList = enrolledRes.courses || enrolledRes.enrolled_courses || enrolledRes.data || [];
       
+      setGradedCodes(new Set(enrolledList.filter(c=>c.Grade!==null&&c.Grade!==undefined).map(c=>c.Course_Code)));
       const enrolledCodes = new Set(
         enrolledList
           .map(c => {
@@ -93,6 +95,14 @@ export default function RegisterCourses() {
         });
       });
 
+      // Preserve enrolled courses even after a catalogue/programme change so
+      // displayed credit totals match the server and ungraded courses can be dropped.
+      for (const enrolled of enrolledList) {
+        if (!eligibleCourses.some(c=>c.course_code===enrolled.Course_Code)) eligibleCourses.push({
+          course_code:enrolled.Course_Code,name:enrolled.Name,credits:enrolled.Credits,
+          department_name:'Current enrollment',teachers:[],for_programme:[],
+        });
+      }
       setCourses(eligibleCourses);
       setInitialEnrolledCodes(enrolledCodes);
       setSelectedCourseCodes(new Set(enrolledCodes));
@@ -107,6 +117,7 @@ export default function RegisterCourses() {
 
   const handleCheckboxChange = (courseCode) => {
     const codeKey = String(courseCode).trim().toUpperCase();
+    if(gradedCodes.has(codeKey)){setError('Published grades cannot be deregistered.');return;}
     setSelectedCourseCodes(prev => {
       const next = new Set(prev);
       if (next.has(codeKey)) {
@@ -162,9 +173,9 @@ export default function RegisterCourses() {
       });
 
       const data = await response.json();
-      if (data.success) {
+      if (response.ok && data.success) {
         setMessage('Course registration updated successfully!');
-        setInitialEnrolledCodes(new Set(selectedCourseCodes));
+        await fetchInitialData();
       } else {
         throw new Error(data.message || 'Failed to update registration');
       }
@@ -333,12 +344,15 @@ export default function RegisterCourses() {
                               <input
                                 type="checkbox"
                                 checked={isChecked}
+                                disabled={saving || gradedCodes.has(codeKey)}
+                                aria-label={`${codeKey}${gradedCodes.has(codeKey)?' - published grade, enrollment locked':''}`}
                                 onChange={() => handleCheckboxChange(codeKey)}
                                 style={styles.checkbox}
                               />
                             </td>
                             <td style={styles.td}>
                               <span style={styles.codeTag}>{course.course_code}</span>
+                              {gradedCodes.has(codeKey) && <div style={{fontSize:11,color:'#475569',marginTop:5}}>Grade published</div>}
                             </td>
                             <td style={styles.td}>
                               <div style={styles.courseName}>{course.name || course.title}</div>

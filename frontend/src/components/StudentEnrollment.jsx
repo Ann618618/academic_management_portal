@@ -173,7 +173,7 @@ export default function StudentEnrollment({ user }) {
 
   if (pageLoading) {
     return (
-      <Box display="flex" justifyContent="center" alignItems="center" minHeight="50vh">
+      <Box sx={{display:"flex",justifyContent:"center",alignItems:"center",minHeight:"50vh"}}>
         <CircularProgress />
       </Box>
     );
@@ -183,10 +183,10 @@ export default function StudentEnrollment({ user }) {
     <Box sx={{ maxWidth: 1100, mx: 'auto', p: { xs: 2, md: 4 } }}>
       {/* Header Banner */}
       <Paper elevation={0} sx={{ p: 3, mb: 4, bgcolor: 'primary.main', color: '#fff', borderRadius: 3 }}>
-        <Stack direction="row" spacing={2} alignItems="center">
+        <Stack direction="row" spacing={2} sx={{alignItems:"center"}}>
           <AssignmentIndIcon sx={{ fontSize: 40 }} />
           <Box>
-            <Typography variant="h5" fontWeight="700">
+            <Typography variant="h5" sx={{fontWeight:"700"}}>
               Programme Enrollment Management
             </Typography>
             <Typography variant="body2" sx={{ opacity: 0.9 }}>
@@ -198,16 +198,16 @@ export default function StudentEnrollment({ user }) {
 
       <Grid container spacing={4}>
         {/* ================= SECTION 1: MAJOR ENROLLMENT ================= */}
-        <Grid item xs={12} md={6}>
+        <Grid size={{xs:12,md:6}}>
           <Card sx={{ height: '100%', borderRadius: 3, boxShadow: '0 4px 16px rgba(0,0,0,0.08)' }}>
             <CardContent sx={{ p: 3 }}>
-              <Stack direction="row" spacing={1.5} alignItems="center" mb={1}>
+              <Stack direction="row" spacing={1.5} sx={{alignItems:"center",mb:1}}>
                 <SchoolIcon color="primary" />
-                <Typography variant="h6" fontWeight="600">
+                <Typography variant="h6" sx={{fontWeight:"600"}}>
                   Assign Major Programme
                 </Typography>
               </Stack>
-              <Typography variant="body2" color="text.secondary" mb={3}>
+              <Typography variant="body2" color="text.secondary" sx={{mb:3}}>
                 Select a student currently missing a major and assign them to a programme.
               </Typography>
 
@@ -268,16 +268,16 @@ export default function StudentEnrollment({ user }) {
         </Grid>
 
         {/* ================= SECTION 2: MINOR ENROLLMENT ================= */}
-        <Grid item xs={12} md={6}>
+        <Grid size={{xs:12,md:6}}>
           <Card sx={{ height: '100%', borderRadius: 3, boxShadow: '0 4px 16px rgba(0,0,0,0.08)' }}>
             <CardContent sx={{ p: 3 }}>
-              <Stack direction="row" spacing={1.5} alignItems="center" mb={1}>
+              <Stack direction="row" spacing={1.5} sx={{alignItems:"center",mb:1}}>
                 <SchoolIcon color="secondary" />
-                <Typography variant="h6" fontWeight="600">
+                <Typography variant="h6" sx={{fontWeight:"600"}}>
                   Assign Minor Programme
                 </Typography>
               </Stack>
-              <Typography variant="body2" color="text.secondary" mb={3}>
+              <Typography variant="body2" color="text.secondary" sx={{mb:3}}>
                 Select a student currently missing a minor and assign them to a programme.
               </Typography>
 

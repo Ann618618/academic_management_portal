@@ -13,13 +13,14 @@
     "start": "nest start",
     "start:dev": "nodemon --watch src -e ts --exec \"nest start\"",
     "start:debug": "nest start --debug --watch",
-    "start:prod": "node dist/main",
+    "start:prod": "node --env-file-if-exists=.env dist/main.js",
     "lint": "oxlint src/ test/",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "test:cov": "vitest run --coverage",
-    "test:debug": "vitest --inspect-brk --no-file-parallelism",
-    "test:e2e": "vitest run --config ./vitest.config.e2e.ts"
+    "test": "npm run build && node --test test/*.test.mjs",
+    "test:watch": "npm run build && node --test --watch test/*.test.mjs",
+    "test:cov": "npm run build && node --test --experimental-test-coverage test/*.test.mjs",
+    "test:debug": "npm run build && node --inspect-brk --test test/*.test.mjs",
+    "test:e2e": "npm run build && node --test test/*.test.mjs",
+    "db:init": "node ../scripts/init-db.mjs"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",
@@ -60,5 +61,8 @@
     "typescript": "^6.0.2",
     "vite-tsconfig-paths": "^5.1.4",
     "vitest": "^4.1.2"
+  },
+  "engines": {
+    "node": ">=24.15 <25"
   }
 }

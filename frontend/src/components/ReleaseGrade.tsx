@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 
 const GRADE_OPTIONS = ['A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D', 'F'];
 
-export default function ReleaseGrade({ user }: { user: any }) {
+export default function ReleaseGrade({ user: _user }: { user: any }) {
   const [courses, setCourses] = useState<any[]>([]);
   const [selectedCourseCode, setSelectedCourseCode] = useState<string>('');
   
@@ -102,8 +102,8 @@ export default function ReleaseGrade({ user }: { user: any }) {
 
       const data = await response.json();
 
-      if (data.success) {
-        setMessage('Grades submitted successfully!');
+      if (response.ok && data.success) {
+        setMessage('Grades published. Students can view them immediately.');
         
         // Update local memory so subsequent switches preserve saved grades
         setCourses((prevCourses) =>
@@ -142,7 +142,7 @@ export default function ReleaseGrade({ user }: { user: any }) {
       <div className="border-b pb-4">
         <h1 className="text-2xl font-bold text-gray-800">Release Grades</h1>
        <p className="text-sm !text-gray-500 mt-1 bg-gray-100/50 p-2 rounded-full border border-gray-200">
-  Select a course to view enrolled students and submit final letter grades.
+  Publishing makes grades visible to students immediately. Published grades may be corrected but cannot be cleared.
 </p>
 
       </div>

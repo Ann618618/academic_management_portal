@@ -1,3 +1,4 @@
+import {degreeProgress,hasPassed} from '../utils/academicRules.js';
 import { useEffect, useState, useMemo } from 'react';
 
 export default function AcademicProgress() {
@@ -46,15 +47,6 @@ export default function AcademicProgress() {
       .catch(err => console.error('Error fetching syllabus:', err));
   }, [selectedProgrammeCode]);
 
-  // Map enrolled courses by Course_Code for quick lookup
-  const enrolledMap = useMemo(() => {
-    const map = new Map();
-    enrolledCourses.forEach(course => {
-      map.set(course.Course_Code, course);
-    });
-    return map;
-  }, [enrolledCourses]);
-
   // Current selected programme details
   const selectedProgramme = useMemo(() => {
     return programmes.find(p => p.Programme_Code === selectedProgrammeCode);
@@ -62,29 +54,8 @@ export default function AcademicProgress() {
 
   // Categorize syllabus courses into taken vs remaining
   const { takenSyllabusCourses, remainingSyllabusCourses, totalEarnedCredits } = useMemo(() => {
-    let earnedCredits = 0;
-    const taken = [];
-    const remaining = [];
-
-    syllabus.forEach(course => {
-      const enrolled = enrolledMap.get(course.Course_Code);
-      if (enrolled) {
-        taken.push({ ...course, ...enrolled });
-        // Count credits if completed with a grade
-        if (enrolled.Grade) {
-          earnedCredits += course.Credits;
-        }
-      } else {
-        remaining.push(course);
-      }
-    });
-
-    return {
-      takenSyllabusCourses: taken,
-      remainingSyllabusCourses: remaining,
-      totalEarnedCredits: earnedCredits
-    };
-  }, [syllabus, enrolledMap]);
+    return degreeProgress(syllabus,enrolledCourses);
+  }, [syllabus, enrolledCourses]);
 
   if (loading) {
     return <div className="p-8 text-center text-gray-500">Loading academic record...</div>;
@@ -226,7 +197,7 @@ export default function AcademicProgress() {
               {/* Covered Courses Taken */}
               <div className="bg-white p-6 rounded-lg shadow">
                 <h3 className="text-lg font-semibold text-green-800 mb-3 flex items-center gap-2">
-                  <span>✓</span> Completed & In-Progress Requirements
+                  <span>✓</span> Attempted & In-Progress Requirements
                 </h3>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
@@ -247,10 +218,10 @@ export default function AcademicProgress() {
                           <td className="p-3">{c.Credits}</td>
                           <td className="p-3 font-bold">{c.Grade || '-'}</td>
                           <td className="p-3">
-                            {c.Grade ? (
+                            {hasPassed(c.Grade) ? (
                               <span className="text-xs text-green-700 bg-green-100 px-2 py-0.5 rounded">Completed</span>
                             ) : (
-                              <span className="text-xs text-yellow-700 bg-yellow-100 px-2 py-0.5 rounded">Enrolled</span>
+                              <span className="text-xs text-yellow-700 bg-yellow-100 px-2 py-0.5 rounded">{c.Grade ? "Not passed" : "In progress"}</span>
                             )}
                           </td>
                         </tr>
@@ -284,7 +255,7 @@ export default function AcademicProgress() {
                       </div>
                       <div className="mt-3 pt-2 border-t text-xs text-gray-500 flex justify-between items-center">
                         <span>Level: {course.Difficulty}</span>
-                        <span className="text-blue-600 font-medium">Fulfills Major Requirement</span>
+                        <span className="text-blue-600 font-medium">Programme requirement</span>
                       </div>
                     </div>
                   ))}

@@ -1,3 +1,6 @@
+import { SESSION_COOKIE } from './session.js';
+import { Roles } from '../auth/roles.decorator.js';
+import { RolesGuard } from '../auth/roles.guard.js';
 import { Body, Controller, Get, HttpCode, HttpStatus, NotFoundException, Post, Req, Res, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { AuthService } from './auth.service.js';
 import {type Response } from 'express';
@@ -22,6 +25,7 @@ export class AuthController {
     }
 
     response.cookie('amp_access_token', result.token, {
+      ...SESSION_COOKIE,
       maxAge: 1000 * 60 * 60 * 24, // 1 day in milliseconds
       path: '/',
     });
@@ -30,7 +34,6 @@ export class AuthController {
       message: 'Login successful',
       success: true,
       user: result.user,
-      token: result.token,
     };
   }
 
@@ -44,9 +47,7 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   async logout(@Res({ passthrough: true }) response: Response) {
     // Clear the cookie by setting path to match the login cookie configuration
-    response.clearCookie('amp_access_token', {
-      path: '/',
-    });
+    response.clearCookie('amp_access_token', SESSION_COOKIE);
 
     return {
       success: true,
@@ -57,7 +58,7 @@ export class AuthController {
 
 
   @Post('change-password')
-  @UseGuards(AuthGuard) // Blocks request if not logged in
+  @UseGuards(AuthGuard, RolesGuard) // Blocks request if not logged in
   async changePassword(@Req() req: any,@Body() passwordBody:{newPassword:string,oldPassword:string}) {
     // req.user is automatically populated by AuthGuard
     let res = await this.authService.changePassword(req.user,passwordBody.oldPassword,passwordBody.newPassword);
@@ -66,7 +67,7 @@ export class AuthController {
 
   // --- CHECK IDENTITY ENDPOINT ---
   @Get('check-identity')
-  @UseGuards(AuthGuard) // Blocks request if not logged in
+  @UseGuards(AuthGuard, RolesGuard) // Blocks request if not logged in
   async checkIdentity(@Req() req: any) {
     // req.user is automatically populated by AuthGuard
     return {
@@ -77,18 +78,19 @@ export class AuthController {
 
 
     @Post('create-account')
-  @UseGuards(AuthGuard) // Blocks request if not logged in
+  @UseGuards(AuthGuard, RolesGuard) // Blocks request if not logged in
+@Roles('Staff')
   async createAccount(@Req() req: any,@Body() accountBody:{address: string, department: string, dob: string, email: string, emergencyContactPerson: string, emergencyPhoneNo: string, entryDt: string, gender: string, hkid: string, name: string, password: string, phoneNo: string, userType: string, username: string, officeAddress: string, officeNo: string}) {
     // req.user is automatically populated by AuthGuard
     let res = await this.authService.createAccount(req.user,accountBody);
-    console.log('Create Account Result:', res); // Log the result for debugging
    return res
   }
 
 
 
   @Get('list-accounts')
-  @UseGuards(AuthGuard) // Blocks request if not logged in
+  @UseGuards(AuthGuard, RolesGuard) // Blocks request if not logged in
+@Roles('Staff')
   async listAccounts(@Req() req: any) {
     // req.user is automatically populated by AuthGuard
 

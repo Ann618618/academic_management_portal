@@ -4,7 +4,7 @@ import siteIcon from '../assets/siteIcon.png';
 import loginBg from '../assets/login-bg.jpg'; // 1. Import your wallpaper here
 import { checkIdentity } from '../utils/checkIdentity';
 
-export default function Login({ onLoginSuccess }) {
+export default function Login() {
   const [formData, setFormData] = useState({ username: 'tmchan', password: 'tmchan123!' });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');

@@ -8,9 +8,7 @@ export class AppService implements OnModuleInit {
   // Verify connection when the module starts
   async onModuleInit() {
     if (this.dataSource.isInitialized) {
-      console.log('✅ DataSource connected to db successfully!');
-      let a= await this.dataSource.query( `SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%';`);
-      console.log(a);
+      await this.dataSource.query('SELECT 1');
     }
   }
 

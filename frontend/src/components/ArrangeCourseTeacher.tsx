@@ -26,11 +26,11 @@ export interface Account {
 export default function ArrangeCourseTeacher() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [teachers, setTeachers] = useState<Account[]>([]);
-  
+
   // Selection States
   const [selectedCourseCode, setSelectedCourseCode] = useState<string>("");
   const [selectedTeacherIds, setSelectedTeacherIds] = useState<number[]>([]);
-  
+
   // UI Loading/Status States
   const [initialLoading, setInitialLoading] = useState<boolean>(true);
   const [fetchingAssignedTeachers, setFetchingAssignedTeachers] = useState<boolean>(false);
@@ -127,7 +127,7 @@ export default function ArrangeCourseTeacher() {
         if (isMounted) {
           // Handle response formats: array of numbers [1, 2] or array of objects [{ Staff_ID: 1 }]
           let staffIds: number[] = [];
-          
+
           if (Array.isArray(data)) {
             staffIds = data.map((item) => (typeof item === "object" ? item.Staff_ID ?? item.ID : Number(item)));
           } else if (data.teachers && Array.isArray(data.teachers)) {
@@ -168,16 +168,7 @@ export default function ArrangeCourseTeacher() {
   };
 
   // Select / Deselect All
-  const handleSelectAll = () => {
-    if (selectedTeacherIds.length === teachers.length) {
-      setSelectedTeacherIds([]);
-    } else {
-      const allIds = teachers
-        .map((t) => t.Staff_ID ?? t.ID)
-        .filter((id): id is number => id !== undefined);
-      setSelectedTeacherIds(allIds);
-    }
-  };
+
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

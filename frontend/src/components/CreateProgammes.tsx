@@ -1,3 +1,4 @@
+import type {SelectChangeEvent} from '@mui/material';
 import React, { useState, useEffect } from "react";
 import {
   Box,
@@ -15,7 +16,7 @@ import {
 } from "@mui/material";
 
 export default function CreateProgrammes() {
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<{code:string;title:string;creditRequire:number|string;offeringDepartment:string;programmeType:string;normativeDurationYears:number|string;maxDurationYears:number|string;degreeAwarded:string}>({
     code: "",
     title: "",
     creditRequire: 120,
@@ -190,12 +191,12 @@ export default function CreateProgrammes() {
   };
 
   return (
-    <Box p={3} maxWidth={550} mx="auto">
+    <Box sx={{p:3,maxWidth:550,mx:"auto"}}>
       <Paper elevation={3} sx={{ p: 4, borderRadius: 2 }}>
-        <Typography variant="h5" gutterBottom fontWeight="bold" color="primary">
+        <Typography variant="h5" gutterBottom color="primary" sx={{fontWeight:"bold"}}>
           Create New Programme
         </Typography>
-        <Typography variant="body2" color="text.secondary" mb={3}>
+        <Typography variant="body2" color="text.secondary" sx={{mb:3}}>
           Enter the programme details below to register a new academic programme.
         </Typography>
 

@@ -38,7 +38,7 @@ interface OverloadRequest {
   File_Path: string | null;
 }
 
-export default function SubmitRequests({ user }: { user: any }) {
+export default function SubmitRequests({ user: _user }: { user: any }) {
   const [activeTab, setActiveTab] = useState<'mitigation' | 'overload'>('mitigation');
   const [courses, setCourses] = useState<EnrolledCourse[]>([]);
   const [loadingCourses, setLoadingCourses] = useState<boolean>(true);

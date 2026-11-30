@@ -1,4 +1,4 @@
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import { Injectable, BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { asyncScheduler } from 'rxjs';
 import { DataSource } from 'typeorm';
 
@@ -104,7 +104,7 @@ async getMyEnrolledProgrammes(user: any) {
     FROM Programme_Major_Enrollments
     JOIN Programmes ON Programme_Major_Enrollments.Programme_Code = Programmes.Programme_Code
     JOIN Major_Programmes ON Programme_Major_Enrollments.Programme_Code = Major_Programmes.Programme_Code
-    WHERE Student_ID = ?
+    WHERE Student_ID = ? AND Programme_Major_Enrollments.Status='ENROLLED'
 
     UNION ALL
 
@@ -119,7 +119,7 @@ async getMyEnrolledProgrammes(user: any) {
     FROM Programme_Minor_Enrollments 
     JOIN Programmes ON Programme_Minor_Enrollments.Programme_Code = Programmes.Programme_Code
     JOIN Minor_Programmes ON Programme_Minor_Enrollments.Programme_Code = Minor_Programmes.Programme_Code
-    WHERE Student_ID = ?
+    WHERE Student_ID = ? AND Programme_Minor_Enrollments.Status='ENROLLED'
   `;
 
   let myEnrolledCourses = await this.dataSource.query(query2, [myStudentID, myStudentID]);
@@ -128,30 +128,45 @@ async getMyEnrolledProgrammes(user: any) {
   return myEnrolledCourses.length > 0 ? myEnrolledCourses : null;
 }
 
-async enrollCourses(user: any, registeredCourses: string[], deregisteredCourses: string[]) {
-
-  let studentID=await this.dataSource.query(`SELECT Student_ID FROM Students WHERE User_ID = ?`, [user.User_ID]);
-  if (!studentID || studentID.length === 0) {
-    return { success: false, message: 'Student profile not found' };
-  }
-
-  const myStudentID = studentID[0].Student_ID;
-
-  let timetickets=await this.dataSource.query(`SELECT * FROM Time_Tickets WHERE Holder_Student_ID = ? 
-    AND From_DT<=CURRENT_TIMESTAMP and To_DT>=CURRENT_TIMESTAMP`, [myStudentID]);
-    
-  if (!timetickets || timetickets.length === 0) {
-    return { success: false, message: 'No active time tickets found' };
-  }
-
-  const enrollQuery = `INSERT INTO Course_Enrollments (Student_ID, Course_Code, Enroll_DT) VALUES (?, ?, CURRENT_DATE)`;
-  const deregisterQuery = `DELETE FROM Course_Enrollments WHERE Student_ID = ? AND Course_Code = ?`;
-
-  const enrollPromises = registeredCourses.map(courseCode => this.dataSource.query(enrollQuery, [myStudentID, courseCode]));
-  const deregisterPromises = deregisteredCourses.map(courseCode => this.dataSource.query(deregisterQuery, [myStudentID, courseCode]));
-
-  await Promise.all([...enrollPromises, ...deregisterPromises]);
-  return { success: true, message: 'Courses enrolled successfully' };
-
+async enrollCourses(user: any, registeredCourses: unknown, deregisteredCourses: unknown) {
+  const parse=(value: unknown): string[] => {
+    if (!Array.isArray(value) || value.length>200 || value.some(c=>typeof c!=='string' || !/^[A-Z0-9_-]{1,30}$/.test(c))) throw new BadRequestException('Course codes must be an array of valid codes.');
+    if (new Set(value).size!==value.length) throw new BadRequestException('Duplicate course codes are not allowed.');
+    return value;
+  };
+  const register=parse(registeredCourses), deregister=parse(deregisteredCourses);
+  if (register.some(code=>deregister.includes(code))) throw new BadRequestException('A course cannot be registered and deregistered together.');
+  return this.dataSource.transaction(async manager => {
+    const [student]=await manager.query('SELECT Student_ID FROM Students WHERE User_ID=?',[user.User_ID]);
+    if (!student) throw new NotFoundException('Student profile not found.');
+    const sid=student.Student_ID;
+    const now=new Date().toISOString().slice(0,19).replace('T',' ');
+    const tickets=await manager.query('SELECT 1 FROM Time_Tickets WHERE Holder_Student_ID=? AND From_DT<=? AND To_DT>? LIMIT 1',[sid,now,now]);
+    if (!tickets.length) throw new BadRequestException('No active registration time ticket.');
+    const current=await manager.query('SELECT ce.Course_Code,ce.Grade,c.Credits FROM Course_Enrollments ce JOIN Courses c USING(Course_Code) WHERE ce.Student_ID=?',[sid]);
+    for (const code of deregister) {
+      const row=current.find((c:any)=>c.Course_Code===code);
+      if (!row) throw new BadRequestException('You are not enrolled in '+code+'.');
+      if (row.Grade!==null) throw new BadRequestException('Published grades must be preserved; '+code+' cannot be deregistered.');
+    }
+    let finalCredits=current.filter((c:any)=>!deregister.includes(c.Course_Code)).reduce((n:number,c:any)=>n+c.Credits,0);
+    for (const code of register) {
+      if (current.some((c:any)=>c.Course_Code===code)) throw new ConflictException('Already enrolled in '+code+'.');
+      const [course]=await manager.query("SELECT Credits FROM Courses WHERE Course_Code=? AND Status='ACTIVE'",[code]);
+      if (!course) throw new BadRequestException('Course '+code+' is not active or does not exist.');
+      const eligible=await manager.query(`SELECT 1 FROM Programme_Major_Enrollments e JOIN Major_Programmes_Courses pc USING(Programme_Code) JOIN Programmes p USING(Programme_Code)
+        WHERE e.Student_ID=? AND e.Status='ENROLLED' AND p.Status='ACTIVE' AND pc.Course_Code=?
+        UNION SELECT 1 FROM Programme_Minor_Enrollments e JOIN Minor_Programmes_Courses pc USING(Programme_Code) JOIN Programmes p USING(Programme_Code)
+        WHERE e.Student_ID=? AND e.Status='ENROLLED' AND p.Status='ACTIVE' AND pc.Course_Code=?`,[sid,code,sid,code]);
+      if (!eligible.length) throw new BadRequestException(code+' is not available to your active programmes.');
+      finalCredits+=course.Credits;
+    }
+    const approved=await manager.query("SELECT 1 FROM Credit_Overload_Requests WHERE Submitted_Student_ID=? AND Status='APPROVED' LIMIT 1",[sid]);
+    const limit=approved.length?21:18;
+    if (finalCredits>limit) throw new BadRequestException('The final enrollment exceeds your '+limit+' credit limit.');
+    for (const code of deregister) await manager.query('DELETE FROM Course_Enrollments WHERE Student_ID=? AND Course_Code=? AND Grade IS NULL',[sid,code]);
+    for (const code of register) await manager.query('INSERT INTO Course_Enrollments(Student_ID,Course_Code,Enroll_DT) VALUES(?,?,CURRENT_DATE)',[sid,code]);
+    return {success:true,message:'Registration updated.',credits:finalCredits,creditLimit:limit};
+  });
 }
 }

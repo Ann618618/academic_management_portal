@@ -14,7 +14,6 @@ export class DepartmentController {
   async checkDept(@Req() req: any,@Param('did') did: string) {
     // req.user is automatically populated by AuthGuard
     let dept= await this.departmentService.checkDepartment(did);
-    console.log('Department:', dept); // Log the department for debugging
     if(!dept){
       return {
         success: false
@@ -31,7 +30,6 @@ export class DepartmentController {
   async listDept(@Req() req: any) {
     // req.user is automatically populated by AuthGuard
     let dept= await this.departmentService.listDepartments();
-    console.log('Department:', dept); // Log the department for debugging
     if(dept.length === 0){
       return {
         success: false,

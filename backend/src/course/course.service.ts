@@ -22,7 +22,6 @@ export class CourseService {
 
   async listCourses() {
     // Example implementation - replace with actual logic
-    console.log('Fetching all courses from the database...');
     let courses= await this.dataSource.query(`Select * from Courses `);
     return courses.length > 0 ? courses : [];
   }
@@ -35,7 +34,6 @@ export class CourseService {
     let course= await this.dataSource.query(`UPDATE Courses SET  Name=?, Description=?, Difficulty=?,  Status=?,  Offered_DID=?, Updated_DT=CURRENT_TIMESTAMP,  Updated_Staff_ID=? WHERE Course_Code=?`   
       , [ courseData.Name, courseData.Description, courseData.Difficulty,  courseData.Status,courseData.Offered_DID,  userStaffId[0].Staff_ID, courseData.Course_Code]
     );
-    console.log('Update result:', course); // Log the update result for debugging
 
     return {
       success: true,

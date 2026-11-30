@@ -1,3 +1,4 @@
+import {FilesController} from './files.controller.js';
 import { Module } from '@nestjs/common';
 
 import {  RequestService} from './request.service.js';
@@ -12,13 +13,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 @Module({
   imports: [
-TypeOrmModule.forRoot({
-      type: 'better-sqlite3', 
-      database: resolve(__dirname, '../../pjDB.db'),
-      logging: true,
-    }),
+
     AuthModule,
-  ],controllers: [RequestController],
+  ],controllers: [RequestController, FilesController],
   providers: [RequestService,JwtService],
 })
 export class RequestModule {}

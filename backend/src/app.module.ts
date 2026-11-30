@@ -1,3 +1,6 @@
+import { DatabaseModule } from './database/database.module.js';
+import { APP_INTERCEPTOR } from '@nestjs/core';
+import { WriteInterceptor } from './common/write.interceptor.js';
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
@@ -21,19 +24,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 @Module({
   imports: [
-    TypeOrmModule.forRoot({
-      type: 'better-sqlite3', 
-      database: resolve(__dirname, '../../pjDB.db'),
-      logging: true,
-    }),
-  ServeStaticModule.forRoot({
-    rootPath: resolve(__dirname, '../uploads'),
-    serveRoot: '/api/uploads',
-    serveStaticOptions: {
-      fallthrough: false,
-      index: false,
-    },
-  }),
+    DatabaseModule,
+
     AuthModule,
     ProfileModule,
     DepartmentModule,
@@ -46,6 +38,6 @@ const __dirname = dirname(__filename);
     TeachModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService, {provide: APP_INTERCEPTOR, useClass: WriteInterceptor}],
 })
 export class AppModule {}

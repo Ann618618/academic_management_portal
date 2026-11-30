@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import InsertDriveFileIcon from '@mui/icons-material/InsertDriveFile';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import HighlightOffIcon from '@mui/icons-material/HighlightOff';
@@ -29,7 +29,7 @@ interface OverloadRequest {
   File_Path: string | null;
 }
 
-export default function ProcessRequests({ user }: { user?: any }) {
+export default function ProcessRequests({ user: _user }: { user?: any }) {
   const [activeTab, setActiveTab] = useState<'mitigation' | 'overload'>('mitigation');
   const [showOnlyPending, setShowOnlyPending] = useState<boolean>(false);
 

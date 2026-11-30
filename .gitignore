@@ -1,0 +1,12 @@
+**/node_modules/
+**/dist/
+**/*.tsbuildinfo
+**/.env
+*.log
+*.db-wal
+*.db-shm
+demo.db
+backend/uploads/mitigation/*
+backend/uploads/overload/*
+!backend/uploads/mitigation/.gitkeep
+!backend/uploads/overload/.gitkeep

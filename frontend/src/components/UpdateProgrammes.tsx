@@ -1,3 +1,4 @@
+import type {SelectChangeEvent} from '@mui/material';
 import React, { useState, useEffect } from "react";
 import {
   Box,
@@ -296,12 +297,12 @@ export default function UpdateProgrammes() {
   };
 
   return (
-    <Box p={3} maxWidth={650} mx="auto">
+    <Box sx={{p:3,maxWidth:650,mx:"auto"}}>
       <Paper elevation={3} sx={{ p: 4, borderRadius: 2 }}>
-        <Typography variant="h5" gutterBottom fontWeight="bold" color="primary">
+        <Typography variant="h5" gutterBottom color="primary" sx={{fontWeight:"bold"}}>
           Update Programme
         </Typography>
-        <Typography variant="body2" color="text.secondary" mb={3}>
+        <Typography variant="body2" color="text.secondary" sx={{mb:3}}>
           Select an existing programme to review and edit its configuration.
         </Typography>
 
@@ -464,12 +465,12 @@ export default function UpdateProgrammes() {
               )}
 
               {/* Courses Coverage Checkboxes */}
-              <Box mt={1}>
-                <Typography variant="subtitle1" fontWeight="bold" gutterBottom>
+              <Box sx={{mt:1}}>
+                <Typography variant="subtitle1" gutterBottom sx={{fontWeight:"bold"}}>
                   Courses Coverage 
                 </Typography>
                 {loadingCourses ? (
-                  <Box display="flex" alignItems="center" gap={1} py={1}>
+                  <Box sx={{display:"flex",alignItems:"center",gap:1,py:1}}>
                     <CircularProgress size={20} />
                     <Typography variant="body2" color="text.secondary">
                       Loading courses...
