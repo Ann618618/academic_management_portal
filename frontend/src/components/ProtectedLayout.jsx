@@ -28,6 +28,7 @@ import LockReset from '@mui/icons-material/LockReset'
 import DomainIcon from '@mui/icons-material/Domain';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
+import BackupIcon from '@mui/icons-material/Backup';
 import { useAuth } from '../context/AuthContext';
 import {logout} from '../utils/logout'
 
@@ -243,6 +244,22 @@ export default function ProtectedLayout() {
 
      
                     <Divider sx={{ my: 0.5 }} />
+                    {user?.UserType === 'Staff' && (
+                      <>
+                        <MenuItem
+                          onClick={() => {
+                            setAnchorEl(null);
+                            navigate('/backup-restore');
+                          }}
+                        >
+                          <ListItemIcon>
+                            <BackupIcon fontSize="small" />
+                          </ListItemIcon>
+                          Backup &amp; Restore
+                        </MenuItem>
+                        <Divider sx={{ my: 0.5 }} />
+                      </>
+                    )}
                                <MenuItem
                       onClick={() => {
                         setAnchorEl(null);
