@@ -1,6 +1,6 @@
 # Academic Management Portal
 
-React + NestJS + SQLite database course project (Track 1). This local revision adds Staff student-profile editing and fixes registration, time tickets, role checks, published-grade protection and degree-credit calculation.
+React + NestJS + SQLite database course project (Track 1). This revision adds Staff student-profile editing and fixes registration, time tickets, role checks, published-grade protection and degree-credit calculation.
 
 ## Requirements
 
@@ -30,6 +30,16 @@ npm run dev
 ```
 
 Open http://localhost:5173 (use localhost consistently for cookies). Backend API: http://localhost:3000/api. Production requires a strong JWT_SECRET and HTTPS because cookies become Secure when NODE_ENV=production. The .env.example secret is a placeholder. Development creates a temporary secret when none is supplied, invalidating sessions on restart.
+
+The frontend defaults to `http://localhost:3000/api` when `VITE_API_PATH` is unset or blank, so copying the frontend `.env.example` is optional for the standard local setup. A value in `.env`, a mode-specific environment file or the shell overrides this default. Restart Vite after changing it; production builds also read this value when building.
+
+### Login troubleshooting
+
+The seeded student account remains `tmchan` / `tmchan123!`; this revision does not reset existing passwords. If a local database has a changed password, it retains that password.
+
+- `Failed to connect to the server`: confirm the backend is running on port 3000 and open the frontend at `http://localhost:5173`. Before the API-default fix, a fresh checkout without `frontend/.env` sent requests to `undefined/auth/login`. Pull the updated branch and restart Vite, or copy `frontend/.env.example` to `frontend/.env` and restart it.
+- `User not found` or `Incorrect password`: the API is responding; check which database `DB_PATH` selects and whether that database contains the original demonstration account. Do not overwrite an existing database to troubleshoot login.
+- Login returns to the sign-in page: use `localhost` consistently for both frontend and API, and sign in again after a backend restart. Use the documented HTTPS configuration when running with `NODE_ENV=production`.
 
 ## Database options
 
@@ -90,4 +100,4 @@ reports/benchmark-results.json and the optimization reports are the group's 2026
 
 Original online repository: https://github.com/ivanchantf/academic_management_portal
 
-This local revision has not been pushed there. The final report and submission metadata are supplied separately. Group number, majors, individual contributions and final repository/video revision links must be confirmed by the group. The original video does not demonstrate the new Staff editor and should be updated to fit the required 5–8 minutes.
+Revision review: https://github.com/ivanchantf/academic_management_portal/pull/2 . The final report and submission metadata are supplied separately. Group number, majors, individual contributions and final repository/video revision links must be confirmed by the group. The original video does not demonstrate the new Staff editor and should be updated to fit the required 5–8 minutes.

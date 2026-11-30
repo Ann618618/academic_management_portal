@@ -27,3 +27,9 @@ For the browser checks, run the frontend and backend against a fresh demo databa
 ## Scope and evidence provenance
 
 The historical performance reports remain the original group's SQLite 3.51.0 measurements from 2026-11-21. The performance benchmark was not rerun for this revision; see `reports/REVISION-NOTE.md`. The application still uses one enrollment set, with no semester, section, retake or draft-grade publication model. Multi-process load evaluation remains future work.
+
+## Follow-up: fresh-checkout login configuration
+
+After review, a fresh-checkout regression was reproduced: without `frontend/.env`, the login page sent `POST http://localhost:5173/undefined/auth/login` to Vite instead of the backend. The original `tmchan` / `tmchan123!` credentials still authenticated successfully through the API using a copy of the original database.
+
+Vite now supplies `http://localhost:3000/api` when `VITE_API_PATH` is missing or blank, while preserving explicit endpoint configuration. A clean source archive with no frontend `.env` was tested in Chrome: `tmchan` reached the dashboard, stayed signed in after reload, and identity checks returned the expected student account. The frontend production build passed. The original database and account passwords were not changed.
