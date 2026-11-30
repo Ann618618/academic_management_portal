@@ -22,6 +22,7 @@ import RegisterCourses from './components/RegisterCourses';
 import StaffList from './components/StaffList';
 import ReleaseGrade from './components/ReleaseGrade';
 import AcademicProgress from './components/AcademicProgress';
+import BackupRestore from './components/BackupRestore';
 function AppRoutes() {
   const { user, loading } = useAuth();
 
@@ -60,6 +61,7 @@ function AppRoutes() {
             <Route path="/issue-time-tickets" element={<IssueTimeTickets user={user} />} />
             <Route path="/process-requests" element={<ProcessRequests user={user} />} />
             <Route path="/release-grade" element={<ReleaseGrade user={user} />} />
+            <Route path="/backup-restore" element={<BackupRestore user={user} />} />
           </Route>
 
           {/* Student-Only Route */}
