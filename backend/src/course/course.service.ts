@@ -1,4 +1,5 @@
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import { Injectable, BadRequestException, NotFoundException, OnModuleInit } from '@nestjs/common';
+import { positiveId } from '../common/validation.js';
 import { DataSource } from 'typeorm';
 
 @Injectable()
@@ -9,6 +10,9 @@ export class CourseService {
 
 
   async createCourse(user: any, courseData: any) {
+    if (!courseData || typeof courseData.courseCode !== 'string' || !courseData.courseCode.trim() || typeof courseData.name !== 'string' || !courseData.name.trim()) throw new BadRequestException('Course code and name are required.');
+    positiveId(courseData.credits, 'Credits');
+    positiveId(courseData.offeringDepartment, 'Department');
 
     let userStaffId=await this.dataSource.query(`Select * from Staffs WHERE Staffs.User_ID=?`, [user.User_ID]);
 
@@ -27,6 +31,10 @@ export class CourseService {
   }
 
   async updateCourse(user: any, courseData: any) {
+    if (!courseData || typeof courseData.Course_Code !== 'string') throw new BadRequestException('Course code is required.');
+    if (!(await this.dataSource.query('SELECT 1 FROM Courses WHERE Course_Code=?', [courseData.Course_Code])).length) throw new NotFoundException('Course not found.');
+    if (typeof courseData.Name !== 'string' || !courseData.Name.trim() || !['ACTIVE', 'INACTIVE'].includes(courseData.Status)) throw new BadRequestException('Provide a course name and valid status.');
+    positiveId(courseData.Offered_DID, 'Department');
 
     let userStaffId=await this.dataSource.query(`Select * from Staffs WHERE Staffs.User_ID=?`, [user.User_ID]);
 
@@ -89,13 +97,13 @@ async getCoursesCatalog(): Promise<any> {
           'difficulty', c.Difficulty,
           'credits', c.Credits,
           'status', c.Status,
-          'teachers', course_teachers.teachers,
+          'teachers', COALESCE(course_teachers.teachers, json('[]')),
           'for_programme', COALESCE(course_programmes.programmes, json('[]'))
         )
       ) AS courses
     FROM Departments d
     INNER JOIN Courses c ON d.DID = c.Offered_DID
-    INNER JOIN (
+    LEFT JOIN (
       SELECT 
         t.Course_Code,
         json_group_array(
@@ -131,7 +139,7 @@ async getCoursesCatalog(): Promise<any> {
   const rawCatalog = await this.dataSource.query(sql);
 
   if (!rawCatalog || rawCatalog.length === 0) {
-    return null;
+    return [];
   }
 
   // Parse nested JSON strings returned by SQLite driver

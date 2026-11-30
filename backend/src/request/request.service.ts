@@ -86,7 +86,7 @@ export class RequestService {
   }
   async getMyOverloadRequests(user: any) {
     const requests = await this.dataSource.query(
-      `SELECT Credit_Overload_Requests.*, Users.Name AS Submitted_By FROM Credit_Overload_Requests
+      `SELECT Credit_Overload_Requests.*, Users.Name AS Processed_By FROM Credit_Overload_Requests
       LEFT JOIN Staffs ON Credit_Overload_Requests.Processed_Staff_ID = Staffs.Staff_ID
       LEFT JOIN Users ON Staffs.User_ID = Users.User_ID
       WHERE Submitted_Student_ID = (SELECT Student_ID FROM Students WHERE User_ID = ?) ORDER BY Submit_DT DESC`,

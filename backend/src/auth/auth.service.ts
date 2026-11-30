@@ -1,5 +1,6 @@
 import { JWT_SECRET } from './session.js';
-import { Injectable, OnModuleInit, Req } from '@nestjs/common';
+import { Injectable, BadRequestException, OnModuleInit, Req } from '@nestjs/common';
+import { isoDate, positiveId } from '../common/validation.js';
 import { DataSource } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import { JwtService } from '@nestjs/jwt';
@@ -17,6 +18,9 @@ export class AuthService  {
     }
   // Execute raw SQL
   async login(username: string, password: string) {
+    if (typeof username !== 'string' || !username.trim() || username.length > 150 || typeof password !== 'string' || !password) {
+      throw new BadRequestException('Username and password are required.');
+    }
     let result;
 
     let account = await this.dataSource.query(`SELECT 
@@ -53,6 +57,9 @@ WHERE Accounts.Username = ?;`, [username])
   }
 
   async changePassword(user: any, oldPassword: string, newPassword: string) {
+    if (typeof oldPassword !== 'string' || !oldPassword || typeof newPassword !== 'string' || !newPassword || Buffer.byteLength(newPassword, 'utf8') > 72) {
+      throw new BadRequestException('Provide the current password and a new password of at most 72 bytes.');
+    }
     let account = await this.dataSource.query(`SELECT * FROM Accounts WHERE Accounts.Username = ?;`, [user.Username])
     if(!await this.comparePassword(oldPassword,account[0].PasswordHash )){
       return{success:false,message:'Incorrect password'};
@@ -67,6 +74,17 @@ WHERE Accounts.Username = ?;`, [username])
   if (user.UserType !== 'Staff') {
     return { success: false, message: 'Unauthorized: Only staff can create accounts' };
   }
+
+  if (!accountData || !['Student', 'Staff'].includes(accountData.userType)) throw new BadRequestException('Choose Student or Staff.');
+  for (const key of ['username', 'password', 'name', 'hkid', 'email'] as const) {
+    if (typeof accountData[key] !== 'string' || !accountData[key].trim()) throw new BadRequestException(key + ' is required.');
+  }
+  if (Buffer.byteLength(accountData.password, 'utf8') > 72) throw new BadRequestException('Password must be at most 72 bytes.');
+  if (accountData.username.length > 150) throw new BadRequestException('Username must be at most 150 characters.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(accountData.email)) throw new BadRequestException('Enter a valid email address.');
+  isoDate(accountData.dob, 'Date of birth');
+  isoDate(accountData.entryDt, 'Entry date');
+  positiveId(accountData.department, 'Department');
 
   const {
     address,

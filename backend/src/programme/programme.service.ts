@@ -1,4 +1,5 @@
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import { Injectable, BadRequestException, NotFoundException, OnModuleInit } from '@nestjs/common';
+import { positiveId } from '../common/validation.js';
 import { DataSource, QueryRunner } from 'typeorm';
 
 @Injectable()
@@ -76,6 +77,9 @@ async getAllProgrammeWithIncludedCourses() {
   }
 
 async createProgramme(user: any, programmeData: any): Promise<{ success: boolean; error?: any }> {
+  if (!programmeData || !['Major', 'Minor'].includes(programmeData.programmeType)) throw new BadRequestException('Choose Major or Minor.');
+  if (typeof programmeData.code !== 'string' || !programmeData.code.trim() || typeof programmeData.title !== 'string' || !programmeData.title.trim()) throw new BadRequestException('Programme code and title are required.');
+  positiveId(programmeData.creditRequire, 'Required credits');
   let {
     code,
     creditRequire,
@@ -139,6 +143,11 @@ async updateProgramme(
     coursesCoverage?: string[];
   }
 ): Promise<{ success: boolean; error?: any }> {
+  if (!programmeData || typeof programmeData.code !== 'string') throw new BadRequestException('Programme code is required.');
+  if (!(await this.dataSource.query('SELECT 1 FROM Programmes WHERE Programme_Code=?', [programmeData.code])).length) throw new NotFoundException('Programme not found.');
+  if (typeof programmeData.title !== 'string' || !programmeData.title.trim() || !['ACTIVE', 'INACTIVE'].includes(programmeData.status)) throw new BadRequestException('Provide a programme title and valid status.');
+  positiveId(programmeData.creditsRequired, 'Required credits');
+  if (programmeData.coursesCoverage !== undefined && (!Array.isArray(programmeData.coursesCoverage) || programmeData.coursesCoverage.some(code => typeof code !== 'string') || new Set(programmeData.coursesCoverage).size !== programmeData.coursesCoverage.length)) throw new BadRequestException('Provide unique course codes.');
   const {
     code,
     creditsRequired,
@@ -164,27 +173,19 @@ async updateProgramme(
     const isUpdatingMajor = majorCheck.length > 0;
 
     // 2. Update base Programme table (Fixed typo: Staus -> Status)
-    const updateResult = await queryRunner.query(
+    await queryRunner.query(
       `UPDATE Programmes SET Title = ?, Credits_Required = ?, Status = ?, DID = ? WHERE Programme_Code = ?`,
       [title, creditsRequired, status, offeringDepartment, code]
     );
 
-    if (updateResult.affectedRows === 0) {
-      await queryRunner.rollbackTransaction();
-      return { success: false, error: 'Programme not found' };
-    }
 
     // 3. Update Major Programme details if applicable
     if (isUpdatingMajor) {
-      const updateMajorResult = await queryRunner.query(
+      await queryRunner.query(
         `UPDATE Major_Programmes SET Degree_Awarded = ?, Normative_Duration_Years = ?, Max_Duration_Years = ? WHERE Programme_Code = ?`,
         [degreeAwarded, normativeDurationYears, maxDurationYears, code]
       );
 
-      if (updateMajorResult.affectedRows === 0) {
-        await queryRunner.rollbackTransaction();
-        return { success: false, error: 'Major Programme entry not found' };
-      }
     }
 
     // 4. Update Course Associations
@@ -202,7 +203,7 @@ async updateProgramme(
 
       await queryRunner.query(
         `INSERT INTO ${coursesTable} (Programme_Code, Course_Code) VALUES ${values}`,
-        [params]
+        params
       );
     }
 

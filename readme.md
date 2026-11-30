@@ -8,16 +8,14 @@ React + NestJS + SQLite database course project (Track 1). This revision adds St
 - npm and a modern browser. Python is optional, only for the archived index benchmark.
 - Windows native-module installations may need the C++ Build Tools if a compatible prebuilt better-sqlite3 binary is unavailable. After changing Node versions, run npm rebuild better-sqlite3 inside backend.
 
-## Start locally (two terminals, from this repository)
+## Start a working local demo (two terminals, from this repository)
 
 Backend:
 
 ```powershell
 cd backend
 npm ci
-Copy-Item .env.example .env
-npm run build
-npm run start:prod
+npm run start:demo
 ```
 
 Frontend:
@@ -25,11 +23,12 @@ Frontend:
 ```powershell
 cd frontend
 npm ci
-Copy-Item .env.example .env
 npm run dev
 ```
 
-Open http://localhost:5173 (use localhost consistently for cookies). Backend API: http://localhost:3000/api. Production requires a strong JWT_SECRET and HTTPS because cookies become Secure when NODE_ENV=production. The .env.example secret is a placeholder. Development creates a temporary secret when none is supplied, invalidating sessions on restart.
+Open http://localhost:5173 (use localhost consistently for cookies). Backend API: http://localhost:3000/api. No `.env` file is required for these default demo commands. `start:demo` creates a separate `demo.db` on first use and reuses it on subsequent starts, preserving changes. It runs in development mode and stores uploaded files in `demo-uploads/`. It does not change the supplied `pjDB.db`. Use Ctrl+C in each terminal to stop.
+
+Production requires a strong JWT_SECRET and HTTPS because cookies become Secure when NODE_ENV=production. For an explicitly configured database/deployment, copy `backend/.env.example` to `backend/.env`, set the appropriate values, then run `npm run build` and `npm run start:prod`. The demo command does not load this `.env`; use `DEMO_DB_PATH` in the shell to choose a different demonstration database. The example secret is a placeholder. Development creates a temporary secret when none is supplied, invalidating sessions on restart.
 
 The frontend defaults to `http://localhost:3000/api` when `VITE_API_PATH` is unset or blank, so copying the frontend `.env.example` is optional for the standard local setup. A value in `.env`, a mode-specific environment file or the shell overrides this default. Restart Vite after changing it; production builds also read this value when building.
 
@@ -45,15 +44,18 @@ The seeded student account remains `tmchan` / `tmchan123!`; this revision does n
 
 The supplied pjDB.db is the team's original sample database. At first startup migration 002-integrity runs before HTTP handlers become available. Keep a backup before using a database containing work you want to preserve. The initializer never overwrites an existing file.
 
-For a clean, repeatable demonstration, from backend run:
+For a clean demonstration, `npm run start:demo` is the recommended command. It creates data only when the target database does not exist. To repeat a demonstration without modifying an earlier database, from backend run:
 
 ```powershell
-npm run db:init -- ../demo.db
+$env:DEMO_DB_PATH = "../demo-second-run.db"
+npm run start:demo
 ```
 
-Then set DB_PATH=../demo.db in backend/.env and restart with npm run start:prod. The fresh demo includes the original seeded accounts, courses and qualifications plus a DEMO-CS programme, an assigned lecturer and a current 14-day registration window for tmchan. Issue new tickets through the Staff UI when the window expires. Use --schema-only to create an empty database. DB_PATH and UPLOAD_DIR may also be absolute paths.
+Choose a new filename for each fresh repeat and do not commit generated databases or uploads. Remove the shell override afterward with `Remove-Item Env:DEMO_DB_PATH`. A fresh demo includes 12 accounts (6 Staff, 6 Student), 60 courses and 12 qualifications plus a DEMO-CS programme, an assigned lecturer and a current registration window ending 14 days after initialization for tmchan. Issue new tickets through the Staff UI when the window expires. Other seeded students can log in, but Staff must assign their programmes and tickets before registration.
 
-Demo accounts: Staff alexwong / alexwong123!; Student tmchan / tmchan123!. These are demonstration credentials, not deployment accounts.
+For database initialization alone, use `npm run db:init -- ../new-demo.db`; add `--schema-only` to create an empty database. The initializer refuses to overwrite existing files. DB_PATH and UPLOAD_DIR may also be absolute paths when using `start:prod`.
+
+Demo accounts: Staff `alexwong` / `alexwong123!`; Student `tmchan` / `tmchan123!`. The other ten original seed accounts also use `tmchan123!`, matching the original seed hashes. All 12 have been authenticated by the automated tests. These are demonstration credentials, not deployment accounts; existing databases keep any changed passwords.
 
 ## Verification
 
@@ -61,12 +63,20 @@ Demo accounts: Staff alexwong / alexwong123!; Student tmchan / tmchan123!. These
 cd backend
 npm test
 cd ../frontend
+npm test
 npm run build
 ```
 
-npm test compiles the backend and runs 28 real SQLite/API tests using Node's test runner. It uses disposable databases in the operating-system temp directory; it never writes the supplied pjDB.db. Tests cover role denials, profile updates, invalid data, UTC ticket boundaries, 18/21-credit limits, injected rollback failures, concurrent registration, grade/CGPA rules, request history, protected documents, seeding and migration. The immutable backend/test/fixtures/legacy.db is the migration fixture.
+npm test compiles the backend and runs 44 real SQLite/API/startup tests using Node's test runner. It uses disposable databases in the operating-system temp directory; it never writes the supplied pjDB.db. Tests cover all seed logins, account/course/programme creation, role denials, profile updates, invalid data, UTC ticket boundaries, 18/21-credit limits, injected rollback failures, concurrent registration, grade/CGPA rules, request history, real HTTP attachment uploads/downloads, seeding, migration and demo startup/reuse. The immutable backend/test/fixtures/legacy.db is the migration fixture. The frontend's 2 tests resolve the actual Vite configuration for development and production builds, checking blank/default and custom API URLs.
 
-Browser evidence for this delivery is provided beside the report. A manual repeat: login as Staff, open Student Profiles, search tmchan, change a phone number, save and reload; login as Student and register CS101; login as Staff and publish F for CS101; verify Student DegreeWorks shows zero earned credits and that registration locks the graded course. Use a new demo database for a clean repeat.
+The browser suite runs 34 checks using actual Chrome interactions: both roles, 20 application pages, profile saves, registration/deregistration, attachment submission, decisions and reviewer display, course creation/update, published grades and role restrictions. It modifies the database: always use a fresh disposable demo. With backend and frontend running as above, use a third terminal at the repository root:
+
+```powershell
+npm install --no-save --package-lock=false playwright-core
+node scripts/browser-workflows.mjs
+```
+
+An installed Chrome browser is required. Override `CHROME_PATH` if necessary. `FRONTEND_URL` defaults to `http://localhost:5173`, and `EVIDENCE_DIR` defaults to `browser-evidence`. To test the built frontend, stop Vite dev, run `npm run build` and `npm run preview -- --port 5173 --strictPort` inside frontend, restart the backend with a different fresh demo database, and repeat the browser suite. Detailed results and coverage limits are in `docs/validation-2026-11-30.md`.
 
 ## Layout
 

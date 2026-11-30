@@ -6,6 +6,9 @@
 *.db-wal
 *.db-shm
 demo.db
+demo-*.db
+demo-uploads/
+browser-evidence/
 backend/uploads/mitigation/*
 backend/uploads/overload/*
 !backend/uploads/mitigation/.gitkeep
