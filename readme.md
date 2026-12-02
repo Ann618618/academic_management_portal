@@ -85,7 +85,7 @@ npm test
 npm run build
 ```
 
-Backend `npm test` compiles the application and runs SQLite/API/startup tests using Node's test runner. Tests use disposable databases and cover authentication, permissions, profiles, registration, time tickets, grades, requests, initialization, migration and demo restarts. `backend/test/fixtures/legacy.db` is the migration fixture. Frontend `npm test` checks default and custom API configuration for development and production builds.
+Backend `npm test` compiles the application and runs SQLite/API/startup tests using Node's test runner. Tests use disposable databases and cover authentication, permissions, profiles, registration, time tickets, grades, requests, initialization, migration and demo restarts. Migration tests copy the bundled `pjDB.db` into a temporary directory before applying migrations; the original file is left unchanged. Frontend `npm test` checks default and custom API configuration for development and production builds.
 
 For browser workflow checks, start the frontend and backend against a fresh demo database, then run from the repository root:
 

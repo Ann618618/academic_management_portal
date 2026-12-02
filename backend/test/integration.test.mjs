@@ -170,7 +170,7 @@ test('Supporting documents require owner or Staff and cannot be read anonymously
  await rejected(api('/uploads/overload/proof.pdf'),401);await rejected(api('/uploads/overload/proof.pdf',other),403);assert.equal((await api('/uploads/overload/proof.pdf',owner)).status,200);assert.equal((await api('/uploads/overload/proof.pdf',staff)).status,200);
 });
 test('Migration preserves the supplied database rows and passes integrity checks',()=>{
- const file=path.join(temp,'legacy.db');fs.copyFileSync(path.join(root,'backend/test/fixtures/legacy.db'),file);const legacy=new Database(file);legacy.pragma('foreign_keys=ON');
+ const file=path.join(temp,'legacy.db');fs.copyFileSync(path.join(root,'pjDB.db'),file);const legacy=new Database(file);legacy.pragma('foreign_keys=ON');
  const counts=()=>Object.fromEntries(legacy.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name<>'Schema_Migrations'").all().map(({name})=>[name,legacy.prepare(`SELECT COUNT(*) n FROM "${name}"`).get().n]));const original=counts();
  legacy.exec(fs.readFileSync(path.join(root,'database/migrations/002-integrity.sql'),'utf8'));assert.deepEqual(counts(),original);assert.deepEqual(legacy.pragma('foreign_key_check'),[]);assert.equal(legacy.pragma('integrity_check',{simple:true}),'ok');legacy.close();
 });
