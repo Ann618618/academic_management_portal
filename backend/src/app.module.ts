@@ -19,6 +19,7 @@ import { TimeticketModule } from './timeticket/timeticket.module.js';
 import { RequestModule } from './request/request.module.js';
 import { StaffModule } from './staff/staff.module.js';
 import { TeachModule } from './teach/teach.module.js';
+import { BackupModule } from './backup/backup.module.js';
 // Recreate __dirname for ES Module scope
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -36,6 +37,7 @@ const __dirname = dirname(__filename);
     RequestModule,
     StaffModule,
     TeachModule,
+    BackupModule,
   ],
   controllers: [AppController],
   providers: [AppService, {provide: APP_INTERCEPTOR, useClass: WriteInterceptor}],
