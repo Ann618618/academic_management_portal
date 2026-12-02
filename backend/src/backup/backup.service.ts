@@ -151,6 +151,10 @@ export class BackupService implements OnModuleInit, OnModuleDestroy {
       try {
         this.db.exec('BEGIN IMMEDIATE');
         try {
+          // Restore may replace published grades. Suspend only the delete guard
+          // inside this transaction; ROLLBACK restores it if any step fails.
+          const gradeGuard = this.db.prepare("SELECT sql FROM sqlite_master WHERE type='trigger' AND name='trg_grade_preserve_delete'").get()?.sql;
+          if (gradeGuard) this.db.exec('DROP TRIGGER main.trg_grade_preserve_delete');
           // Deferred keys let the tables be emptied in any order; SQLite checks the
           // whole set again at COMMIT, so a bad snapshot cannot leave a broken state.
           this.db.pragma('defer_foreign_keys = ON');
@@ -160,6 +164,7 @@ export class BackupService implements OnModuleInit, OnModuleDestroy {
             this.db.exec(`INSERT INTO main.${quote(entry.table)} (${columns}) SELECT ${columns} FROM snapshot.${quote(entry.table)}`);
           }
           this.restoreSequences();
+          if (gradeGuard) this.db.exec(gradeGuard);
           this.db.exec('COMMIT');
         } catch (error) {
           try { this.db.exec('ROLLBACK'); } catch { /* already rolled back */ }
@@ -217,6 +222,8 @@ export class BackupService implements OnModuleInit, OnModuleDestroy {
     try {
       this.db.exec('BEGIN IMMEDIATE');
       try {
+        const gradeGuard = this.db.prepare("SELECT sql FROM sqlite_master WHERE type='trigger' AND name='trg_grade_preserve_delete'").get()?.sql;
+        if (gradeGuard) this.db.exec('DROP TRIGGER main.trg_grade_preserve_delete');
         this.db.pragma('defer_foreign_keys = ON');
         for (const [table, columns] of snapshotTables) {
           if (!liveTables.has(table)) continue;
@@ -226,6 +233,7 @@ export class BackupService implements OnModuleInit, OnModuleDestroy {
           this.db.exec(`INSERT INTO main.${quote(table)} (${usable}) SELECT ${usable} FROM snapshot.${quote(table)}`);
         }
         this.restoreSequences();
+        if (gradeGuard) this.db.exec(gradeGuard);
         this.db.exec('COMMIT');
       } catch (error) {
         try { this.db.exec('ROLLBACK'); } catch { /* already rolled back */ }

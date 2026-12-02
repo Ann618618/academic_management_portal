@@ -169,6 +169,51 @@ test('Supporting documents require owner or Staff and cannot be read anonymously
  run("INSERT INTO Credit_Overload_Requests(Reason,Submit_DT,Submitted_Student_ID,File_Path) VALUES('Test',CURRENT_DATE,?,'uploads/overload/proof.pdf')",owner.id);
  await rejected(api('/uploads/overload/proof.pdf'),401);await rejected(api('/uploads/overload/proof.pdf',other),403);assert.equal((await api('/uploads/overload/proof.pdf',owner)).status,200);assert.equal((await api('/uploads/overload/proof.pdf',staff)).status,200);
 });
+function restoreState() {
+ const tables=db.prepare("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").all();
+ return {
+  // An absent AUTOINCREMENT counter and a zero counter both allocate ID 1 next.
+  rows:Object.fromEntries(tables.map(({name})=>[name,db.prepare(`SELECT * FROM "${name.replaceAll('"','""')}"`).all().filter(row=>name!=='sqlite_sequence'||row.seq>0).map(row=>JSON.stringify(row)).sort()])),
+  triggers:db.prepare("SELECT name,sql FROM sqlite_master WHERE type='trigger' ORDER BY name").all(),
+ };
+}
+test('Staff restores published grades and CGPA without weakening grade or access protection',async()=>{
+ const u=user();ticket(u);enroll(u,['T01'],'A');enroll(u,['HEAVY'],'F');
+ const before=restoreState(),snapshot=(await api('/backup',staff,{})).data.snapshot;
+ assert.ok(snapshot);await rejected(api(`/backup/${snapshot.name}/restore`,u,{confirm:'RESTORE'}),403);
+ await rejected(api(`/backup/${snapshot.name}/restore`,staff,{confirm:'wrong'}),403);
+ run("UPDATE Course_Enrollments SET Grade='B' WHERE Student_ID=? AND Course_Code='T01'",u.id);
+ const r=await api(`/backup/${snapshot.name}/restore`,staff,{confirm:'RESTORE'});
+ assert.equal(r.data.success,true,JSON.stringify(r.data));assert.deepEqual(restoreState(),before);
+ assert.deepEqual(r.data.result.health,{integrity:'ok',foreignKeys:0});
+ assert.equal((await api('/enrollment/my-enrolled-courses',u)).data.cgpa,1.71);
+ await rejected(reg(u,[],['T01']),400);
+ assert.throws(()=>run('DELETE FROM Course_Enrollments WHERE Student_ID=?',u.id),/Published grades cannot be deregistered/);
+ assert.throws(()=>run('UPDATE Course_Enrollments SET Grade=NULL WHERE Student_ID=?',u.id),/Published grades cannot be cleared/);
+ assert.throws(()=>run("UPDATE Courses SET Credits=5 WHERE Course_Code='T01'"),/Credits of graded courses cannot change/);
+});
+test('A mid-restore failure rolls back every row and the grade protection trigger',async()=>{
+ const {BackupService}=await import('../dist/backup/backup.service.js');
+ const u=user();enroll(u,['T01'],'A');const snapshot=(await api('/backup',staff,{})).data.snapshot;
+ run("UPDATE Course_Enrollments SET Grade='B' WHERE Student_ID=?",u.id);
+ db.exec(`CREATE TRIGGER test_restore_abort BEFORE INSERT ON Course_Enrollments WHEN NEW.Student_ID=${u.id} BEGIN SELECT RAISE(ABORT,'Injected restore failure'); END`);
+ try {
+  const before=restoreState();assert.throws(()=>app.get(BackupService).restore(snapshot.name),/Injected restore failure/);
+  assert.deepEqual(restoreState(),before);assert.equal(db.inTransaction,false);
+  assert.equal(db.pragma('integrity_check',{simple:true}),'ok');assert.deepEqual(db.pragma('foreign_key_check'),[]);
+  assert.throws(()=>run('DELETE FROM Course_Enrollments WHERE Student_ID=?',u.id),/Published grades cannot be deregistered/);
+ }finally{db.exec('DROP TRIGGER test_restore_abort');}
+});
+test('Safety snapshot recovery also restores graded data and its protection',async()=>{
+ const {BackupService}=await import('../dist/backup/backup.service.js');const service=app.get(BackupService);
+ const u=user();enroll(u,['T01'],'A');const snapshot=(await api('/backup',staff,{})).data.snapshot;
+ run("UPDATE Course_Enrollments SET Grade='B' WHERE Student_ID=?",u.id);
+ const before=restoreState(),health=service.health;
+ service.health=()=>({integrity:'injected health failure',foreignKeys:0});
+ try{assert.throws(()=>service.restore(snapshot.name),/rolled back to the pre-restore snapshot/);}finally{service.health=health;}
+ assert.deepEqual(restoreState(),before);assert.deepEqual(service.health(),{integrity:'ok',foreignKeys:0});
+ assert.throws(()=>run('DELETE FROM Course_Enrollments WHERE Student_ID=?',u.id),/Published grades cannot be deregistered/);
+});
 test('Migration preserves the supplied database rows and passes integrity checks',()=>{
  const file=path.join(temp,'legacy.db');fs.copyFileSync(path.join(root,'pjDB.db'),file);const legacy=new Database(file);legacy.pragma('foreign_keys=ON');
  const counts=()=>Object.fromEntries(legacy.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name<>'Schema_Migrations'").all().map(({name})=>[name,legacy.prepare(`SELECT COUNT(*) n FROM "${name}"`).get().n]));const original=counts();
